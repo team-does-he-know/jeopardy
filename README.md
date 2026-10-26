@@ -1,1 +1,1 @@
-# jeopardy-frontend
+# jeopardy
