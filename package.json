@@ -3,5 +3,11 @@
   "name": "jeopardy",
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "dev": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "check": "npm run check -w frontend",
+    "test": "npm test -w @jeopardy/game-engine && npm test -w frontend"
+  }
 }
