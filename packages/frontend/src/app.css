@@ -1,0 +1,39 @@
+:root {
+  --jeopardy-blue: #060ce9;
+  --jeopardy-blue-dark: #0308a8;
+  --jeopardy-navy: #000569;
+  --gold: #ffcc00;
+  --gold-deep: #d69f4c;
+  --white: #ffffff;
+  --right: #22c55e;
+  --wrong: #ef4444;
+  --display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --clue: 'Libre Baskerville', 'Georgia', serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--white);
+  font-family: var(--display);
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Text sitting on Jeopardy blue gets the show's drop shadow. */
+.shadowed {
+  text-shadow: 0.06em 0.06em 0 #000;
+}
