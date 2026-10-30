@@ -1,1 +1,11 @@
-export const add = (a: number, b: number): number => a + b;
+export { JeopardyEngine } from "./JeopardyEngine.js";
+export { GameError } from "./errors.js";
+export type { GameErrorCode } from "./errors.js";
+export { buildBoard, validateGameData, defaultValues } from "./board.js";
+export { isCorrectResponse, normalizeResponse, levenshtein } from "./answerJudge.js";
+export { createRng } from "./rng.js";
+export { TypedEmitter } from "./events.js";
+export { simulateGame } from "./simulation.js";
+export type { BotProfile, SimulationResult } from "./simulation.js";
+export { sampleGame } from "./sampleGame.js";
+export * from "./types.js";
