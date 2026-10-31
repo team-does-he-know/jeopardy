@@ -14,10 +14,10 @@ A Jeopardy!-style game built as an npm workspace monorepo. It contains a headles
 
 ## Project packages
 
-| Package | Purpose |
-|---|---|
+| Package                                          | Purpose                                                                                                    |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | `packages/game-engine` (`@jeopardy/game-engine`) | Headless TypeScript engine. Owns the game rules, state, scoring, events, and answer judging; it has no UI. |
-| `packages/frontend` (`frontend`) | SvelteKit single-page app. Presents the game screens and uses the game engine for game behavior. |
+| `packages/frontend` (`frontend`)                 | SvelteKit single-page app. Presents the game screens and uses the game engine for game behavior.           |
 
 Both packages are npm workspaces. Install dependencies from the repository root so npm can link the local game engine package into the frontend.
 
@@ -88,19 +88,58 @@ npm run check -w frontend
 
 The engine demo runs a simulated game in the terminal. The frontend flow tests do not require a browser.
 
+## LM Studio
+
+> **IMPORTANT:** Get "LM Studio" and not "LM Studio Bionic." Bionic is their new agentic product and not what is needed by the web application.
+
+LM Studio serves as the decision model backend for the web application's command recongition feature via the Recognition SDK. Get LM Studio from their [downloads page](https://lmstudio.ai/download).
+
+### Downloading Clef Flash Pollard
+
+> **NOTE:** The model is hosted on Hugging Face at: https://huggingface.co/PollardWeights/clef-flash-Pollard
+
+> **IMPORTANT:** The model quantization used affects the probability outputs and performance of the model's evaluations.
+
+> **NOTE:** The `IQ2_XXS` quantization, the smallest quantization, had good recognition results while testing.
+
+In LM Studio's "Model Search" modal, search for the `PollardWeights/clef-flash-Pollard` Clef Flash model and download an appropriate model size that can fit in your VRAM / system RAM.
+
+![](./.assets/lm-studio-clef-flash-pollard-model-card.webp)
+
+### Enabling Model Server
+
+In LM Studio's "Model Server" vertical tab, enable the server and then make sure that Cross-Origin Resource Sharing (CORS) is enabled in the server's settings.
+
+![](./.assets/lm-studio-model-server-settings.webp)
+
+### Loading Clef Flash Pollard
+
+> **NOTE:** LM Studio's model loading API does **NOT** provide all the parameters we want to tune.
+
+Run `./scripts/load-clef-flash-pollard.sh` in a terminal to get a mostly preconfigured Clef Flash Pollard loaded into LM Studio.
+
+### Tuning Loaded Clef Flash Pollard
+
+On the right sidebar of the "Model Server" vertical tab, ensure that the following settings are set:
+
+- **CPU Thread Pool Size:** whatever matches the number of cores you have on your system.
+- **Max Concurrent Predictions:** preferably 4 for throughput.
+
+![](./.assets/lm-studio-clef-flash-pollard-settings.webp)
+
 ## Web app guide
 
 The frontend is a client-rendered SvelteKit app in SPA mode (`ssr = false`) using `adapter-static` and a `200.html` fallback. Its screens provide the presentation and single-player flow; the shared game state and engine provide game behavior.
 
 ### Screen flow
 
-| Screen | Route | Behavior |
-|---|---|---|
-| Start | `/` | **START** loads `static/data/factoids.json` and selects a random board configuration. |
-| Board | `/board` | Displays a 6-column by 5-row board. Choose a clue by selecting its value. |
-| Prize interlude | `/prize/:category/:factoid` | Shows the clue's prize value. Click or press **Space** to skip the timeout. |
-| Answer | `/answer/:category/:factoid` | Shows the clue. Mark it right or wrong using the buttons or **Y** / **N**. |
-| Question | `/question/:category/:factoid` | Shows the formatted response and score change, then returns to the board after a timeout. |
+| Screen          | Route                          | Behavior                                                                                  |
+| --------------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
+| Start           | `/`                            | **START** loads `static/data/factoids.json` and selects a random board configuration.     |
+| Board           | `/board`                       | Displays a 6-column by 5-row board. Choose a clue by selecting its value.                 |
+| Prize interlude | `/prize/:category/:factoid`    | Shows the clue's prize value. Click or press **Space** to skip the timeout.               |
+| Answer          | `/answer/:category/:factoid`   | Shows the clue. Mark it right or wrong using the buttons or **Y** / **N**.                |
+| Question        | `/question/:category/:factoid` | Shows the formatted response and score change, then returns to the board after a timeout. |
 
 The `:category` and `:factoid` route parameters are zero-based column and row indexes. When all clues have been played, the board shows the final score and a **Play again** button.
 
@@ -189,7 +228,7 @@ import { JeopardyEngine, sampleGame } from "@jeopardy/game-engine";
 const game = new JeopardyEngine(sampleGame, [
   { id: "p1", name: "Alice" },
   { id: "p2", name: "Bob" },
-  { id: "p3", name: "Carmen" }
+  { id: "p3", name: "Carmen" },
 ]);
 
 game.on("scoreChanged", ({ playerId, score }) => {
@@ -210,18 +249,18 @@ For a normal clue, the host selects a clue, opens the buzzers after reading it, 
 
 ### Game phases
 
-| Phase | Available actions |
-|---|---|
-| `selecting` | `selectClue(playerId, clueId)`, `selectClueAt(playerId, categoryIndex, rowIndex)`, `endRound()` |
-| `reading` | `openBuzzers()`, `timeExpired()` |
-| `buzzersOpen` | `buzz(playerId)`, `timeExpired()` |
-| `answering` | `submitAnswer(playerId, text)`, `ruleAnswer(correct)`, `timeExpired()` |
-| `dailyDoubleWager` | `placeDailyDoubleWager(playerId, amount)`, `wagerTrueDailyDouble(playerId)` |
-| `dailyDoubleAnswer` | `submitAnswer(...)`, `ruleAnswer(...)`, `timeExpired()` |
-| `finalWager` | `submitFinalWager(playerId, amount)` for each eligible player |
-| `finalAnswer` | `submitFinalAnswer(playerId, text)` for each player, or `closeFinalAnswers()` |
-| `finalReveal` | Optionally call `ruleFinalAnswer(playerId, correct)`, then `revealNextFinal()` or `resolveFinal()` |
-| `gameOver` | Read final results with `getStandings()` |
+| Phase               | Available actions                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `selecting`         | `selectClue(playerId, clueId)`, `selectClueAt(playerId, categoryIndex, rowIndex)`, `endRound()`    |
+| `reading`           | `openBuzzers()`, `timeExpired()`                                                                   |
+| `buzzersOpen`       | `buzz(playerId)`, `timeExpired()`                                                                  |
+| `answering`         | `submitAnswer(playerId, text)`, `ruleAnswer(correct)`, `timeExpired()`                             |
+| `dailyDoubleWager`  | `placeDailyDoubleWager(playerId, amount)`, `wagerTrueDailyDouble(playerId)`                        |
+| `dailyDoubleAnswer` | `submitAnswer(...)`, `ruleAnswer(...)`, `timeExpired()`                                            |
+| `finalWager`        | `submitFinalWager(playerId, amount)` for each eligible player                                      |
+| `finalAnswer`       | `submitFinalAnswer(playerId, text)` for each player, or `closeFinalAnswers()`                      |
+| `finalReveal`       | Optionally call `ruleFinalAnswer(playerId, correct)`, then `revealNextFinal()` or `resolveFinal()` |
+| `gameOver`          | Read final results with `getStandings()`                                                           |
 
 Calling an action during the wrong phase throws a `GameError` with a code such as `WRONG_PHASE`, `NOT_IN_CONTROL`, `INVALID_WAGER`, or `CLUE_USED`. `buzz()` does not throw for timing conditions; it returns `false` when the buzz is rejected.
 
@@ -252,19 +291,19 @@ const data: GameData = {
             {
               clue: "The Red Planet.",
               response: "Mars",
-              alternates: ["Planet Mars"]
-            }
-          ]
-        }
-      ]
-    }
+              alternates: ["Planet Mars"],
+            },
+          ],
+        },
+      ],
+    },
   ],
   final: {
     category: "Scientists",
     clue: "This physicist developed the theory of relativity.",
     response: "Albert Einstein",
-    alternates: ["Einstein"]
-  }
+    alternates: ["Einstein"],
+  },
 };
 ```
 
@@ -303,6 +342,7 @@ packages/
     test/
       flow.test.ts        Frontend flow tests
 ```
-AI USAGE
-----------------------
-AI was used to implement comments, the readme, and to generate the test data for this game until we use the WIKI DATA. 
+
+## AI USAGE
+
+AI was used to implement comments, the readme, and to generate the test data for this game until we use the WIKI DATA.

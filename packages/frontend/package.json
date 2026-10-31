@@ -28,6 +28,7 @@
     "#lib/*": "./src/lib/*"
   },
   "dependencies": {
-    "@jeopardy/game-engine": "^0.0.1"
+    "@jeopardy/game-engine": "^0.0.1",
+    "@jeopardy/recognition-sdk": "^0.0.1"
   }
 }
