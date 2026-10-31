@@ -88,6 +88,45 @@ npm run check -w frontend
 
 The engine demo runs a simulated game in the terminal. The frontend flow tests do not require a browser.
 
+## LM Studio
+
+> **IMPORTANT:** Get "LM Studio" and not "LM Studio Bionic." Bionic is their new agentic product and not what is needed by the web application.
+
+LM Studio serves as the decision model backend for the web application's command recongition feature via the Recognition SDK. Get LM Studio from their [downloads page](https://lmstudio.ai/download).
+
+### Downloading Clef Flash Pollard
+
+> **NOTE:** The model is hosted on Hugging Face at: https://huggingface.co/PollardWeights/clef-flash-Pollard
+
+> **IMPORTANT:** The model quantization used affects the probability outputs and performance of the model's evaluations.
+
+> **NOTE:** The `IQ2_XXS` quantization, the smallest quantization, had good recognition results while testing.
+
+In LM Studio's "Model Search" modal, search for the `PollardWeights/clef-flash-Pollard` Clef Flash model and download an appropriate model size that can fit in your VRAM / system RAM.
+
+![](./.assets/lm-studio-clef-flash-pollard-model-card.webp)
+
+### Enabling Model Server
+
+In LM Studio's "Model Server" vertical tab, enable the server and then make sure that Cross-Origin Resource Sharing (CORS) is enabled in the server's settings.
+
+![](./.assets/lm-studio-model-server-settings.webp)
+
+### Loading Clef Flash Pollard
+
+> **NOTE:** LM Studio's model loading API does **NOT** provide all the parameters we want to tune.
+
+Run `./scripts/load-clef-flash-pollard.sh` in a terminal to get a mostly preconfigured Clef Flash Pollard loaded into LM Studio.
+
+### Tuning Loaded Clef Flash Pollard
+
+On the right sidebar of the "Model Server" vertical tab, ensure that the following settings are set:
+
+- **CPU Thread Pool Size:** whatever matches the number of cores you have on your system.
+- **Max Concurrent Predictions:** preferably 4 for throughput.
+
+![](./.assets/lm-studio-clef-flash-pollard-settings.webp)
+
 ## Web app guide
 
 The frontend is a client-rendered SvelteKit app in SPA mode (`ssr = false`) using `adapter-static` and a `200.html` fallback. Its screens provide the presentation and single-player flow; the shared game state and engine provide game behavior.
