@@ -1,16 +1,20 @@
 /**
- * Single-player game flow from the whiteboard, on top of the engine.
+ * Two-player game flow on top of the engine.
  * Framework-free so it can be unit tested without Svelte.
  *
- *   /board ──pick──▶ /prize/:c/:f ──timeout──▶ /answer/:c/:f ──✓/✗──▶ /question/:c/:f ──timeout──▶ /board
+ *   /board ──pick──▶ /prize/:c/:f ──timeout──▶ /answer/:c/:f ──buzz + typed answer──▶ /question/:c/:f ──timeout──▶ /board
  *
- * The prize delta is applied when the player affirms right or wrong on the
- * Answer Display Screen; the Question Display Screen just shows the result.
+ * On the Answer screen the buzzers open. The first player to buzz types a
+ * response ("What is …?"). A right answer ends the clue and gives that player
+ * control of the board. A wrong answer loses the clue value and the other
+ * player may buzz. The clue ends when someone is right, both players are
+ * wrong, or nobody buzzes in time.
  */
 import { JeopardyEngine, type Clue, type GameState, type Phase } from '@jeopardy/game-engine';
 import { pickRandomBoard, type FactoidFile } from './data.ts';
 
-export const PLAYER_ID = 'player';
+export const PLAYER_IDS = ['p1', 'p2'] as const;
+export type PlayerId = (typeof PLAYER_IDS)[number];
 
 /** Position of a clue on the board: category column and factoid row. */
 export interface CluePos {
@@ -18,11 +22,24 @@ export interface CluePos {
   factoid: number;
 }
 
+/** One player's try at the current clue. */
+export interface Attempt {
+  playerId: string;
+  /** What they typed, or null if they ran out of time. */
+  response: string | null;
+  correct: boolean;
+  delta: number;
+}
+
+export type ScreenTarget =
+  | { name: 'board' }
+  | { name: 'prize' | 'answer' | 'question'; pos: CluePos };
+
 interface SavedSession {
-  v: 1;
+  v: 2;
   state: GameState;
   pending: CluePos | null;
-  lastDelta: number | null;
+  attempts: Attempt[];
 }
 
 export class GameSession {
@@ -30,25 +47,28 @@ export class GameSession {
     readonly engine: JeopardyEngine,
     /** Clue currently being played (from pick until the Question screen ends). */
     public pending: CluePos | null = null,
-    /** Score change from the last judged clue (shown on the Question screen). */
-    public lastDelta: number | null = null,
+    /** Tries on the current clue, in order (shown on the Question screen). */
+    public attempts: Attempt[] = [],
   ) {}
 
-  static start(file: FactoidFile, opts: { rng?: () => number; playerName?: string } = {}): GameSession {
+  static start(
+    file: FactoidFile,
+    opts: { rng?: () => number; names?: readonly string[] } = {},
+  ): GameSession {
     const data = pickRandomBoard(file, opts.rng);
-    const engine = new JeopardyEngine(
-      data,
-      [{ id: PLAYER_ID, name: opts.playerName ?? 'Player' }],
-      opts.rng ? { rng: opts.rng } : {},
-    );
+    const players = PLAYER_IDS.map((id, i) => ({
+      id,
+      name: opts.names?.[i]?.trim() || `Player ${i + 1}`,
+    }));
+    const engine = new JeopardyEngine(data, players, opts.rng ? { rng: opts.rng } : {});
     return new GameSession(engine);
   }
 
   static restore(json: string): GameSession | null {
     try {
       const saved = JSON.parse(json) as SavedSession;
-      if (saved?.v !== 1 || !saved.state) return null;
-      return new GameSession(JeopardyEngine.fromState(saved.state), saved.pending, saved.lastDelta);
+      if (saved?.v !== 2 || !saved.state) return null;
+      return new GameSession(JeopardyEngine.fromState(saved.state), saved.pending, saved.attempts ?? []);
     } catch {
       return null;
     }
@@ -56,10 +76,10 @@ export class GameSession {
 
   serialize(): string {
     const saved: SavedSession = {
-      v: 1,
+      v: 2,
       state: this.engine.getState(),
       pending: this.pending,
-      lastDelta: this.lastDelta,
+      attempts: this.attempts,
     };
     return JSON.stringify(saved);
   }
@@ -68,64 +88,104 @@ export class GameSession {
     return this.engine.phase;
   }
 
-  get score(): number {
-    return this.engine.getPlayer(PLAYER_ID).score;
+  /** Player who picks the next clue. */
+  get controlPlayerId(): string {
+    return this.engine.controlPlayerId;
+  }
+
+  /** Player who buzzed in and must type a response, if any. */
+  get answeringPlayerId(): string | null {
+    return this.engine.answeringPlayerId;
+  }
+
+  score(playerId: string): number {
+    return this.engine.getPlayer(playerId).score;
   }
 
   clueAt(category: number, factoid: number): Clue | null {
     return this.engine.getState().rounds[0]?.categories[category]?.clues[factoid] ?? null;
   }
 
-  /** Player selects a clue on the board. */
+  /** The clue in play (or just played), if any. */
+  currentClue(): Clue | null {
+    return this.pending ? this.clueAt(this.pending.category, this.pending.factoid) : null;
+  }
+
+  /** The player in control selects a clue on the board. */
   pick(category: number, factoid: number): Clue {
-    const clue = this.engine.selectClueAt(PLAYER_ID, category, factoid);
+    const clue = this.engine.selectClueAt(this.controlPlayerId, category, factoid);
     this.pending = { category, factoid };
-    this.lastDelta = null;
+    this.attempts = [];
     return clue;
   }
 
-  /** Prize interlude is over: show the clue and let the player respond. */
+  /** Prize interlude is over: show the clue and open the buzzers. */
   reveal(): void {
-    if (this.engine.phase === 'reading') {
-      this.engine.openBuzzers();
-      this.engine.buzz(PLAYER_ID);
-    }
+    if (this.engine.phase === 'reading') this.engine.openBuzzers();
   }
 
-  /** Player affirms whether they got it right. Applies and returns the score change. */
-  judge(correct: boolean): number {
+  /** Returns true if this player won the buzz. */
+  buzz(playerId: string): boolean {
     this.reveal();
-    const before = this.score;
-    this.engine.ruleAnswer(correct);
-    this.lastDelta = this.score - before;
-    return this.lastDelta;
+    return this.engine.buzz(playerId);
+  }
+
+  /** Players who can still buzz on this clue. */
+  canBuzz(playerId: string): boolean {
+    return this.engine.phase === 'buzzersOpen' && this.engine.canBuzz(playerId);
+  }
+
+  /**
+   * Record the answering player's typed response, already judged.
+   * Applies the score change and returns it.
+   */
+  answer(playerId: string, response: string | null, correct: boolean): number {
+    if (this.engine.answeringPlayerId !== playerId) {
+      throw new Error(`${playerId} is not the player answering.`);
+    }
+    const before = this.score(playerId);
+    this.engine.ruleAnswer(correct, response);
+    const delta = this.score(playerId) - before;
+    this.attempts.push({ playerId, response, correct, delta });
+    return delta;
+  }
+
+  /** Answering player ran out of time: counts as a wrong answer. */
+  answerTimedOut(): void {
+    const id = this.engine.answeringPlayerId;
+    if (id) this.answer(id, null, false);
+  }
+
+  /** Nobody (else) buzzed in time: the clue ends. */
+  buzzWindowClosed(): void {
+    if (this.engine.phase === 'reading' || this.engine.phase === 'buzzersOpen') {
+      this.engine.timeExpired();
+    }
   }
 
   /** Question screen finished; back to the board. */
   finishQuestion(): void {
     this.pending = null;
-    this.lastDelta = null;
+    this.attempts = [];
   }
 
   isOver(): boolean {
     return this.engine.isGameOver() && this.pending === null;
   }
 
-  /** Which screen the player should be on for the current state. */
+  /** Which screen the players should be on for the current state. */
   screen(): ScreenTarget {
     const p = this.pending;
+    if (!p) return { name: 'board' };
     switch (this.engine.phase) {
       case 'reading':
-        if (p) return { name: 'prize', pos: p };
-        break;
+        return { name: 'prize', pos: p };
       case 'buzzersOpen':
       case 'answering':
-        if (p) return { name: 'answer', pos: p };
-        break;
+        return { name: 'answer', pos: p };
       default:
-        if (p) return { name: 'question', pos: p };
+        return { name: 'question', pos: p };
     }
-    return { name: 'board' };
   }
 
   /** The screen as a URL path (without any base path). */
@@ -134,7 +194,3 @@ export class GameSession {
     return s.name === 'board' ? '/board' : `/${s.name}/${s.pos.category}/${s.pos.factoid}`;
   }
 }
-
-export type ScreenTarget =
-  | { name: 'board' }
-  | { name: 'prize' | 'answer' | 'question'; pos: CluePos };

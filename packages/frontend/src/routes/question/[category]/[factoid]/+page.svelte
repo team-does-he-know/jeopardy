@@ -5,7 +5,7 @@
   import { fitText } from '#lib/fitText.ts';
   import { money } from '#lib/format.ts';
   import { QUESTION_DISPLAY_MS } from '#lib/config.ts';
-  import { game, guard, finishQuestion, paths } from '#lib/game.svelte.ts';
+  import { game, guard, finishQuestion, paths, playerName } from '#lib/game.svelte.ts';
   import type { PageProps } from './$types';
 
   let { params }: PageProps = $props();
@@ -13,7 +13,7 @@
   const category = $derived(Number(params.category));
   const factoid = $derived(Number(params.factoid));
   const clue = $derived(game.state?.rounds[0]?.categories[category]?.clues[factoid] ?? null);
-  const delta = $derived(game.lastDelta);
+  const attempts = $derived(game.attempts);
 
   let advanced = false;
 
@@ -39,11 +39,17 @@
   {#if clue}
     <span class="question" use:fitText={{ text: clue.response, maxRatio: 0.2 }}>{clue.response}</span>
   {/if}
-  {#if delta !== null}
-    <span class="delta shadowed" class:gain={delta >= 0} class:loss={delta < 0}>
-      {delta >= 0 ? '+' : ''}{money(delta)}
-    </span>
-  {/if}
+  <span class="results">
+    {#each attempts as a, i (i)}
+      <span class="delta shadowed" class:gain={a.correct} class:loss={!a.correct}>
+        {a.correct ? '✓' : '✗'} {playerName(a.playerId)}
+        {a.correct ? '+' : ''}{money(a.delta)}
+        <small>{a.response ? `“${a.response}”` : 'out of time'}</small>
+      </span>
+    {:else}
+      <span class="delta shadowed nobody">Nobody buzzed in</span>
+    {/each}
+  </span>
 </button>
 
 <style>
@@ -75,10 +81,28 @@
     text-shadow: 0.08em 0.08em 0 #000;
   }
 
+  .results {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1cqh;
+  }
+
+  .delta small {
+    font-family: var(--clue);
+    font-size: 0.45em;
+    opacity: 0.85;
+    margin-left: 1cqw;
+  }
+
+  .nobody {
+    opacity: 0.8;
+  }
+
   .delta {
     justify-self: center;
     font-family: var(--display);
-    font-size: 8cqh;
+    font-size: 5cqh;
     animation: rise 500ms ease-out both;
   }
 

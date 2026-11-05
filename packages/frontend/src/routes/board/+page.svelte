@@ -5,13 +5,13 @@
   import Podium from '#lib/Podium.svelte';
   import { fitText } from '#lib/fitText.ts';
   import { money } from '#lib/format.ts';
-  import { PLAYER_NAME } from '#lib/config.ts';
-  import { game, guard, paths, pickClue, currentScore, isGameOver, quitGame } from '#lib/game.svelte.ts';
+  import { game, guard, paths, pickClue, players, playerName, isGameOver, winners, quitGame } from '#lib/game.svelte.ts';
 
-  // Look up the board and the player from state.
+  // Look up the board and the players from state.
   const round = $derived(game.state?.rounds[0] ?? null);
-  const score = $derived(currentScore());
+  const controlId = $derived(game.state?.controlPlayerId ?? null);
   const over = $derived(isGameOver());
+  const champions = $derived(over ? winners() : []);
 
   onMount(() => {
     guard(page.url.pathname);
@@ -52,15 +52,33 @@
     </div>
 
     <div class="podium-row">
-      <Podium name={PLAYER_NAME} {score} />
+      {#each players() as p (p.id)}
+        <Podium
+          name={p.name}
+          score={p.score}
+          lit={!over && p.id === controlId}
+          label={!over && p.id === controlId ? 'Your pick' : ''}
+        />
+      {/each}
     </div>
 
     {#if over}
       <div class="game-over" role="dialog" aria-label="Game over">
-        <h2 class="shadowed">Final score</h2>
-        <p class="final shadowed" class:negative={score < 0}>{money(score)}</p>
+        <h2 class="shadowed">
+          {champions.length === 1 ? `${champions[0]?.name} wins!` : "It's a tie!"}
+        </h2>
+        <div class="finals">
+          {#each players() as p (p.id)}
+            <div class="final-row">
+              <span class="final-name shadowed">{p.name}</span>
+              <span class="final shadowed" class:negative={p.score < 0}>{money(p.score)}</span>
+            </div>
+          {/each}
+        </div>
         <button onclick={playAgain}>Play again</button>
       </div>
+    {:else if controlId}
+      <p class="turn shadowed">{playerName(controlId)}, pick a clue</p>
     {/if}
   </section>
 {/if}
@@ -144,6 +162,7 @@
   .podium-row {
     display: flex;
     justify-content: center;
+    gap: 6cqw;
     align-items: flex-end;
     min-height: 0;
   }
@@ -166,9 +185,36 @@
     letter-spacing: 0.04em;
   }
 
+  .finals {
+    display: flex;
+    gap: 8cqw;
+  }
+
+  .final-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1cqh;
+  }
+
+  .final-name {
+    font-family: var(--clue);
+    font-size: 4cqh;
+  }
+
   .final {
     margin: 0;
-    font-size: 18cqh;
+    font-size: 12cqh;
+    color: var(--gold);
+  }
+
+  .turn {
+    position: absolute;
+    left: 2cqw;
+    bottom: 2cqh;
+    margin: 0;
+    font-family: var(--clue);
+    font-size: 2.6cqh;
     color: var(--gold);
   }
 
