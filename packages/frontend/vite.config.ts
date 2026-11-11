@@ -1,21 +1,42 @@
 import adapter from "@sveltejs/adapter-static";
 import { sveltekit } from "@sveltejs/kit/vite";
+import type { Plugin } from "vite";
 import { defineConfig } from "vite";
+
+const crossOriginIsolation = {
+  name: "cross-origin-isolation",
+
+  configureServer(server) {
+    server.middlewares.use((_req, res, next) => {
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+      res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+
+      next();
+    });
+  },
+
+  configurePreviewServer(server) {
+    server.middlewares.use((_req, res, next) => {
+      res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+      res.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
+
+      next();
+    });
+  },
+} satisfies Plugin;
 
 export default defineConfig({
   plugins: [
     sveltekit({
       compilerOptions: {
-        // Force runes mode for the project, except for libraries. Can be removed in svelte 6.
         runes: ({ filename }) =>
           filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
       },
 
-      // SPA mode: every route is rendered in the browser from a single fallback page.
-      // https://svelte.dev/docs/kit/single-page-apps
       adapter: adapter({
-        fallback: "200.html", // may differ from host to host
+        fallback: "index.html",
       }),
     }),
+    crossOriginIsolation,
   ],
 });
