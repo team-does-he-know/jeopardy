@@ -90,25 +90,23 @@
   --font-oswald: "Oswald", var(--font-industrial);
 
   --text-drop-shadow-color: rgb(37, 38, 39);
+  --text-outline-shadow-color: rgb(37, 38, 39);
 }
 
 *,
 *::before,
 *::after {
   --text-drop-shadow-1: 0.04em 0.04em 0 var(--text-drop-shadow-color);
-
   --text-drop-shadow-2:
     0.04em 0.04em 0 var(--text-drop-shadow-color),
     0.08em 0.08em 0
       lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h);
-
   --text-drop-shadow-3:
     0.04em 0.04em 0 var(--text-drop-shadow-color),
     0.08em 0.08em 0
       lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h),
     0.12em 0.12em 0
       lch(from var(--text-drop-shadow-color) calc(l * 0.22) calc(c * 0.42) h);
-
   --text-drop-shadow-4:
     0.04em 0.04em 0 var(--text-drop-shadow-color),
     0.08em 0.08em 0
@@ -117,7 +115,6 @@
       lch(from var(--text-drop-shadow-color) calc(l * 0.22) calc(c * 0.42) h),
     0.16em 0.16em 0
       lch(from var(--text-drop-shadow-color) calc(l * 0.1) calc(c * 0.27) h);
-
   --text-drop-shadow-5:
     0.04em 0.04em 0 var(--text-drop-shadow-color),
     0.08em 0.08em 0
@@ -128,7 +125,6 @@
       lch(from var(--text-drop-shadow-color) calc(l * 0.1) calc(c * 0.27) h),
     0.2em 0.2em 0
       lch(from var(--text-drop-shadow-color) calc(l * 0.04) calc(c * 0.18) h);
-
   --text-drop-shadow-6:
     0.04em 0.04em 0 var(--text-drop-shadow-color),
     0.08em 0.08em 0
@@ -141,6 +137,56 @@
       lch(from var(--text-drop-shadow-color) calc(l * 0.04) calc(c * 0.18) h),
     0.24em 0.24em 0
       lch(from var(--text-drop-shadow-color) calc(l * 0.02) calc(c * 0.12) h);
+
+  --text-outline-shadow-1:
+    1px 1px 0 var(--text-outline-shadow-color),
+    -1px -1px 0 var(--text-outline-shadow-color),
+    1px -1px 0 var(--text-outline-shadow-color),
+    -1px 1px 0 var(--text-outline-shadow-color);
+  --text-outline-shadow-2:
+    2px 2px 0 var(--text-outline-shadow-color),
+    -1px -1px 0 var(--text-outline-shadow-color),
+    1px -1px 0 var(--text-outline-shadow-color),
+    -1px 1px 0 var(--text-outline-shadow-color);
+  --text-outline-shadow-3:
+    -2px -2px 0 var(--text-outline-shadow-color),
+    0 -2px 0 var(--text-outline-shadow-color),
+    2px -2px 0 var(--text-outline-shadow-color),
+    -2px 0 0 var(--text-outline-shadow-color),
+    2px 0 0 var(--text-outline-shadow-color),
+    -2px 2px 0 var(--text-outline-shadow-color),
+    0 2px 0 var(--text-outline-shadow-color),
+    2px 2px 0 var(--text-outline-shadow-color);
+  --text-outline-shadow-4:
+    3px 3px 0 var(--text-outline-shadow-color),
+    -2px -2px 0 var(--text-outline-shadow-color),
+    0 -2px 0 var(--text-outline-shadow-color),
+    2px -2px 0 var(--text-outline-shadow-color),
+    -2px 0 0 var(--text-outline-shadow-color),
+    2px 0 0 var(--text-outline-shadow-color),
+    -2px 2px 0 var(--text-outline-shadow-color),
+    0 2px 0 var(--text-outline-shadow-color),
+    2px 2px 0 var(--text-outline-shadow-color);
+  --text-outline-shadow-5:
+    -3px -3px 0 var(--text-outline-shadow-color),
+    0 -3px 0 var(--text-outline-shadow-color),
+    3px -3px 0 var(--text-outline-shadow-color),
+    -3px 0 0 var(--text-outline-shadow-color),
+    3px 0 0 var(--text-outline-shadow-color),
+    -3px 3px 0 var(--text-outline-shadow-color),
+    0 3px 0 var(--text-outline-shadow-color),
+    3px 3px 0 var(--text-outline-shadow-color);
+
+  --text-outline-shadow-6:
+    4px 4px 0 var(--text-outline-shadow-color),
+    -3px -3px 0 var(--text-outline-shadow-color),
+    0 -3px 0 var(--text-outline-shadow-color),
+    3px -3px 0 var(--text-outline-shadow-color),
+    -3px 0 0 var(--text-outline-shadow-color),
+    3px 0 0 var(--text-outline-shadow-color),
+    -3px 3px 0 var(--text-outline-shadow-color),
+    0 3px 0 var(--text-outline-shadow-color),
+    3px 3px 0 var(--text-outline-shadow-color);
 }
 
 html,
