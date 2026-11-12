@@ -29,8 +29,6 @@
     place-items: center;
 
     inset: 0;
-
-    background: var(--black);
   }
 
   .stage {
