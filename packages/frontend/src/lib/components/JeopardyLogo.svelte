@@ -19,7 +19,7 @@
     color: var(--white);
     font-family: var(--font-anton);
     font-size: var(--size-fluid-7);
-    letter-spacing: clamp(2px, 0.6vmin, 8px);
+    letter-spacing: var(--font-letterspacing-2);
     line-height: 1;
 
     user-select: none;
