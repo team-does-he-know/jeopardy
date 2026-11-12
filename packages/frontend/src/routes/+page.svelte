@@ -26,6 +26,8 @@
       loading = false;
     }
   }
+
+  window._start = start;
 </script>
 
 <div class="title-screen">
