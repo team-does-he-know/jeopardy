@@ -3,6 +3,7 @@
 
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
   import IdentificationText from "#lib/components/IdentificationText.svelte";
+  import TitleBackground from "#lib/components/TitleBackground.svelte";
 
   import { DEFAULT_PLAYER_NAMES } from "#lib/config.ts";
   import { newGame, paths } from "#lib/game.svelte.ts";
@@ -28,6 +29,8 @@
 </script>
 
 <div class="title-screen">
+  <TitleBackground />
+
   <JeopardyLogo />
   <IdentificationText />
 
