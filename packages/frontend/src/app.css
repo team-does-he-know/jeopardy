@@ -31,6 +31,47 @@
   --wrong: #ef4444;
   --display: "Anton", "Impact", "Arial Narrow", sans-serif;
   --clue: "Libre Baskerville", "Georgia", serif;
+
+  /* Creating new colors based on Jeopardy's signature colors following Open Props' shading. */
+  --black: #000000;
+  --white: #ffffff;
+
+  --amber: #d69e2e;
+  --cobalt: #060ce9;
+
+  --cobalt-0: lch(from var(--cobalt) 98% calc(c * 0.08) h);
+  --cobalt-1: lch(from var(--cobalt) 93% calc(c * 0.16) h);
+  --cobalt-2: lch(from var(--cobalt) 85% calc(c * 0.3) h);
+  --cobalt-3: lch(from var(--cobalt) 75% calc(c * 0.45) h);
+  --cobalt-4: lch(from var(--cobalt) 66% calc(c * 0.6) h);
+  --cobalt-5: lch(from var(--cobalt) 61% calc(c * 0.68) h);
+  --cobalt-6: lch(from var(--cobalt) 55% calc(c * 0.76) h);
+  --cobalt-7: lch(from var(--cobalt) 49% calc(c * 0.84) h);
+  --cobalt-8: lch(from var(--cobalt) 43% calc(c * 0.92) h);
+  --cobalt-9: lch(from var(--cobalt) 38% calc(c * 0.96) h);
+  --cobalt-10: lch(from var(--cobalt) 32% c h);
+  --cobalt-11: lch(from var(--cobalt) 25% calc(c * 0.85) h);
+  --cobalt-12: lch(from var(--cobalt) 15% calc(c * 0.65) h);
+  --cobalt-13: lch(from var(--cobalt) 10% calc(c * 0.5) h);
+  --cobalt-14: lch(from var(--cobalt) 5% calc(c * 0.3) h);
+  --cobalt-15: lch(from var(--cobalt) 1% calc(c * 0.1) h);
+
+  --amber-0: lch(from var(--amber) 98% calc(c * 0.15) h);
+  --amber-1: lch(from var(--amber) 93% calc(c * 0.3) h);
+  --amber-2: lch(from var(--amber) 85% calc(c * 0.55) h);
+  --amber-3: lch(from var(--amber) 76% calc(c * 0.82) h);
+  --amber-4: lch(from var(--amber) 69% c h);
+  --amber-5: lch(from var(--amber) 61% calc(c * 0.92) h);
+  --amber-6: lch(from var(--amber) 55% calc(c * 0.85) h);
+  --amber-7: lch(from var(--amber) 49% calc(c * 0.78) h);
+  --amber-8: lch(from var(--amber) 43% calc(c * 0.7) h);
+  --amber-9: lch(from var(--amber) 39% calc(c * 0.62) h);
+  --amber-10: lch(from var(--amber) 31% calc(c * 0.55) h);
+  --amber-11: lch(from var(--amber) 25% calc(c * 0.45) h);
+  --amber-12: lch(from var(--amber) 15% calc(c * 0.35) h);
+  --amber-13: lch(from var(--amber) 10% calc(c * 0.25) h);
+  --amber-14: lch(from var(--amber) 5% calc(c * 0.15) h);
+  --amber-15: lch(from var(--amber) 1% calc(c * 0.08) h);
 }
 
 html,
