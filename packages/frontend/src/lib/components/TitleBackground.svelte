@@ -108,7 +108,7 @@
     --drift-y: calc((mod(var(--index) * 5, 3) - 1) * 3.5px);
     --max-opacity: calc(0.15 + mod(var(--index) * 3, 18) / 100);
     --pulse-duration: calc(4s + mod(var(--index) * 13, 5) * 1s);
-    --pulse-offset: calc(mod(var(--index) * 1.7, 2) * 1s);
+    --pulse-offset: calc(mod(var(--index) * 1.7, 4) * 1s);
 
     background-color: var(--cobalt-10);
     border: var(--border-size-1) rgb(from var(--white) r g b / 20%) solid;
@@ -152,13 +152,14 @@
 
   @keyframes tile-pulse {
     0%,
+    50%,
     100% {
       opacity: 0.05;
 
       transform: translate3d(0, 0, 0) scale(0.98);
     }
 
-    50% {
+    25% {
       opacity: var(--max-opacity);
 
       transform: translate3d(var(--drift-x), var(--drift-y), 0) scale(1.01);
