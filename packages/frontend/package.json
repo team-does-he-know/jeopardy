@@ -29,6 +29,7 @@
   },
   "dependencies": {
     "@jeopardy/game-engine": "^0.0.1",
-    "@jeopardy/recognition-sdk": "^0.0.1"
+    "@jeopardy/recognition-sdk": "^0.0.1",
+    "open-props": "^1.7.23"
   }
 }
