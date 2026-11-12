@@ -5,7 +5,7 @@
     readonly text?: string;
   }
 
-  let { animate = true, text = "Please identify all player." }: Props =
+  let { animate = true, text = "Please identify all players." }: Props =
     $props();
 
   let characters = $derived(
@@ -33,12 +33,11 @@
 
     color: var(--cobalt-0);
     font-family: var(--font-oswald);
-    font-size: var(--size-fluid-2);
+    font-size: var(--size-fluid-3);
     font-weight: var(--font-weight-5);
     letter-spacing: var(--font-letterspacing-4);
     text-align: center;
 
-    user-select: none;
     text-shadow: 0 2px 10px rgb(from var(--cobalt-10) r g b / 60%);
   }
 

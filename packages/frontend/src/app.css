@@ -90,6 +90,7 @@
   --font-oswald: "Oswald", var(--font-industrial);
 
   --text-drop-shadow-color: rgb(37, 38, 39);
+}
 
 *,
 *::before,
@@ -147,6 +148,8 @@ body {
   background: var(--black);
   color: var(--white);
   font-family: var(--display);
+
+  user-select: none;
 
   overflow: hidden;
 }

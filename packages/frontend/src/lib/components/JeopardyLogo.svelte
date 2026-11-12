@@ -22,7 +22,6 @@
     letter-spacing: var(--font-letterspacing-2);
     line-height: 1;
 
-    user-select: none;
     text-shadow: var(--text-drop-shadow-2);
   }
 
