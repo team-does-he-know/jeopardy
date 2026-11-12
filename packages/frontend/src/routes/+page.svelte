@@ -1,6 +1,8 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
 
+  import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
+
   import { DEFAULT_PLAYER_NAMES } from "#lib/config.ts";
   import { newGame, paths } from "#lib/game.svelte.ts";
 
@@ -25,7 +27,7 @@
 </script>
 
 <form class="start" onsubmit={start}>
-  <h1 class="title shadowed">Jeopardy!</h1>
+  <JeopardyLogo />
   <p class="prompt shadowed">Enter your names and press start when ready.</p>
 
   {#if error}
@@ -41,16 +43,6 @@
     align-items: center;
     justify-content: center;
     gap: 4cqh;
-  }
-
-  .title {
-    margin: 0;
-    font-size: 20cqh;
-    font-weight: 400;
-    color: var(--gold);
-    letter-spacing: 0.02em;
-    text-shadow: 0.07em 0.07em 0 #000;
-    transform: perspective(60cqw) rotateX(12deg);
   }
 
   .prompt {

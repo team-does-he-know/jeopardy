@@ -1,0 +1,74 @@
+<script lang="ts">
+  interface Props {
+    animate?: boolean;
+  }
+
+  let { animate = true }: Props = $props();
+</script>
+
+<h1 class="jeopardy-logo" class:animate>
+  JEOPARDY<span class="exclamation-point">!</span>
+</h1>
+
+<style>
+  .jeopardy-logo {
+    margin: 0;
+
+    color: var(--white);
+    font-family: var(--font-anton);
+    font-size: var(--size-fluid-7);
+    letter-spacing: clamp(2px, 0.6vmin, 8px);
+    line-height: 1;
+
+    user-select: none;
+    text-shadow:
+      0.04em 0.04em 0 var(--cobalt-10),
+      0.08em 0.08em 0 var(--cobalt-12);
+  }
+
+  .jeopardy-logo.animate {
+    animation: logo-entrance var(--ease-expo-out) var(--duration-deliberate-1)
+      both;
+  }
+
+  .jeopardy-logo .exclamation-point {
+    display: inline-block;
+
+    color: var(--amber);
+  }
+
+  .jeopardy-logo.animate .exclamation-point {
+    animation: exclamation-point-pop var(--duration-slow-1) var(--ease-spring-3)
+      var(--duration-gentle-1) both;
+  }
+
+  @keyframes logo-entrance {
+    from {
+      filter: blur(6px);
+      opacity: 0;
+
+      transform: translateY(-25px) scale(0.92);
+    }
+
+    to {
+      filter: blur(0);
+      opacity: 1;
+
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes exclamation-point-pop {
+    from {
+      opacity: 0;
+
+      transform: scale(0.3) rotate(-12deg);
+    }
+
+    to {
+      opacity: 1;
+
+      transform: scale(1) rotate(0deg);
+    }
+  }
+</style>
