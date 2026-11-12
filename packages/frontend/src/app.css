@@ -1,3 +1,7 @@
+@import "open-props/style";
+@import "open-props/durations";
+@import "open-props/normalize";
+
 @font-face {
   src: url("/fonts/Anton-Regular.ttf") format("truetype");
 
