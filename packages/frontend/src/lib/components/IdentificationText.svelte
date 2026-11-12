@@ -33,7 +33,7 @@
 
     color: var(--cobalt-0);
     font-family: var(--font-oswald);
-    font-size: var(--size-fluid-2);
+    font-size: var(--size-fluid-3);
     font-weight: var(--font-weight-5);
     letter-spacing: var(--font-letterspacing-4);
     text-align: center;
