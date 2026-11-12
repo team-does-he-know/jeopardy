@@ -12,6 +12,8 @@
 
 <style>
   .jeopardy-logo {
+    --text-drop-shadow-color: var(--cobalt-10);
+
     margin: 0;
 
     color: var(--white);
@@ -21,9 +23,7 @@
     line-height: 1;
 
     user-select: none;
-    text-shadow:
-      0.04em 0.04em 0 var(--cobalt-10),
-      0.08em 0.08em 0 var(--cobalt-12);
+    text-shadow: var(--text-drop-shadow-2);
   }
 
   .jeopardy-logo.animate {

@@ -86,6 +86,58 @@
   /* Creating separate font stacks for Anton and Oswald using Open Props' font stacks. */
   --font-anton: "Anton", var(--font-industrial);
   --font-oswald: "Oswald", var(--font-industrial);
+
+  --text-drop-shadow-color: rgb(37, 38, 39);
+
+*,
+*::before,
+*::after {
+  --text-drop-shadow-1: 0.04em 0.04em 0 var(--text-drop-shadow-color);
+
+  --text-drop-shadow-2:
+    0.04em 0.04em 0 var(--text-drop-shadow-color),
+    0.08em 0.08em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h);
+
+  --text-drop-shadow-3:
+    0.04em 0.04em 0 var(--text-drop-shadow-color),
+    0.08em 0.08em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h),
+    0.12em 0.12em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.22) calc(c * 0.42) h);
+
+  --text-drop-shadow-4:
+    0.04em 0.04em 0 var(--text-drop-shadow-color),
+    0.08em 0.08em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h),
+    0.12em 0.12em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.22) calc(c * 0.42) h),
+    0.16em 0.16em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.1) calc(c * 0.27) h);
+
+  --text-drop-shadow-5:
+    0.04em 0.04em 0 var(--text-drop-shadow-color),
+    0.08em 0.08em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h),
+    0.12em 0.12em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.22) calc(c * 0.42) h),
+    0.16em 0.16em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.1) calc(c * 0.27) h),
+    0.2em 0.2em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.04) calc(c * 0.18) h);
+
+  --text-drop-shadow-6:
+    0.04em 0.04em 0 var(--text-drop-shadow-color),
+    0.08em 0.08em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.47) calc(c * 0.65) h),
+    0.12em 0.12em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.22) calc(c * 0.42) h),
+    0.16em 0.16em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.1) calc(c * 0.27) h),
+    0.2em 0.2em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.04) calc(c * 0.18) h),
+    0.24em 0.24em 0
+      lch(from var(--text-drop-shadow-color) calc(l * 0.02) calc(c * 0.12) h);
 }
 
 html,
