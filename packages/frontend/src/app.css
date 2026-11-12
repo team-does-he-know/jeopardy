@@ -72,6 +72,16 @@
   --amber-13: lch(from var(--amber) 10% calc(c * 0.25) h);
   --amber-14: lch(from var(--amber) 5% calc(c * 0.15) h);
   --amber-15: lch(from var(--amber) 1% calc(c * 0.08) h);
+
+  /* Extending Open Props' durations w/ slower timings. */
+  --duration-slow-1: 600ms;
+  --duration-slow-2: 800ms;
+  --duration-deliberate-1: 1000ms;
+  --duration-deliberate-2: 1500ms;
+  --duration-extended-1: 2000ms;
+  --duration-extended-2: 3000ms;
+  --duration-glacial-1: 4000ms;
+  --duration-glacial-2: 5000ms;
 }
 
 html,
