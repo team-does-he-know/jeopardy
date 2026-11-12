@@ -9,9 +9,15 @@
 </script>
 
 <div class="title-background" class:animate class:exiting aria-hidden="true">
-  {#each { length: 36 } as _, index (index)}
-    <div class="background-tile" style:--index={index}></div>
-  {/each}
+  <div class="background-track">
+    {#each { length: 2 } as _, panel (panel)}
+      <div class="background-grid">
+        {#each { length: 36 } as _, index (index)}
+          <div class="background-tile" style:--index={index}></div>
+        {/each}
+      </div>
+    {/each}
+  </div>
 </div>
 
 <style>
@@ -27,16 +33,9 @@
         var(--duration-rapid-1) + var(--duration-gentle-2)
     );
 
-    display: grid;
     position: absolute;
 
-    grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(6, 1fr);
-
-    gap: var(--size-fluid-1);
-    padding: var(--size-fluid-1);
-
-    inset: -6%;
+    inset: 0;
 
     mask-mode: luminance;
     mask-image: radial-gradient(
@@ -46,6 +45,7 @@
     );
 
     pointer-events: none;
+    overflow: hidden;
 
     transition:
       opacity var(--duration-gentle-2) var(--ease-in-out-3),
@@ -54,10 +54,17 @@
     z-index: 0;
 
     &.animate {
-      animation:
-        background-fade-in var(--duration-slow-1) var(--ease-out-3)
-          var(--entrance-delay) backwards,
-        background-drift 14s var(--ease-sine-in-out) infinite alternate;
+      animation: background-fade-in var(--duration-slow-1) var(--ease-out-3)
+        var(--entrance-delay) backwards;
+
+      & .background-track {
+        animation: background-scroll 120s linear infinite;
+      }
+
+      & .background-tile {
+        animation: tile-pulse var(--pulse-duration) var(--ease-sine-in-out)
+          var(--pulse-delay) infinite;
+      }
     }
 
     &.exiting {
@@ -65,6 +72,24 @@
 
       transform: scale(1.15);
     }
+  }
+
+  .background-track {
+    display: flex;
+
+    height: 100%;
+    width: 200%;
+  }
+
+  .background-grid {
+    display: grid;
+    flex: 1;
+
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+
+    gap: var(--size-fluid-1);
+    padding: calc(var(--size-fluid-1) / 2);
   }
 
   .background-tile {
@@ -90,13 +115,6 @@
     }
   }
 
-  .title-background.animate {
-    & .background-tile {
-      animation: tile-pulse var(--pulse-duration, 6s) var(--ease-sine-in-out)
-        var(--pulse-delay, 0s) infinite;
-    }
-  }
-
   @keyframes background-fade-in {
     from {
       opacity: 0;
@@ -107,13 +125,13 @@
     }
   }
 
-  @keyframes background-drift {
+  @keyframes background-scroll {
     from {
-      transform: scale(1.01) translate(-0.8%, -1%);
+      transform: translate3d(0, 0, 0);
     }
 
     to {
-      transform: scale(1.05) translate(0.8%, 1%);
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
