@@ -82,6 +82,10 @@
   --duration-extended-2: 3000ms;
   --duration-glacial-1: 4000ms;
   --duration-glacial-2: 5000ms;
+
+  /* Creating separate font stacks for Anton and Oswald using Open Props' font stacks. */
+  --font-anton: "Anton", var(--font-industrial);
+  --font-oswald: "Oswald", var(--font-industrial);
 }
 
 html,
