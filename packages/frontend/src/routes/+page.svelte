@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
 
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
+  import IdentificationText from "#lib/components/IdentificationText.svelte";
 
   import { DEFAULT_PLAYER_NAMES } from "#lib/config.ts";
   import { newGame, paths } from "#lib/game.svelte.ts";
@@ -26,33 +27,26 @@
   }
 </script>
 
-<form class="start" onsubmit={start}>
+<div class="title-screen">
   <JeopardyLogo />
-  <p class="prompt shadowed">Enter your names and press start when ready.</p>
+  <IdentificationText />
 
   {#if error}
     <p class="error" role="alert">{error}</p>
   {/if}
-</form>
+</div>
 
 <style>
-  .start {
+  .title-screen {
     display: flex;
 
     flex-direction: column;
     align-items: center;
     justify-content: center;
 
-    gap: 4cqh;
+    gap: var(--size-fluid-5);
 
     height: 100%;
-  }
-
-  .prompt {
-    margin: 0;
-
-    font-family: var(--clue);
-    font-size: 4cqh;
   }
 
   .error {
