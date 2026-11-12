@@ -5,7 +5,7 @@
     readonly text?: string;
   }
 
-  let { animate = true, text = "Please identify all player." }: Props =
+  let { animate = true, text = "Please identify all players." }: Props =
     $props();
 
   let characters = $derived(
