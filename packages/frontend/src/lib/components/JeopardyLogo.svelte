@@ -62,7 +62,7 @@
     from {
       opacity: 0;
 
-      transform: scale(0.3) rotate(-12deg);
+      transform: scale(0.25) rotate(-25deg);
     }
 
     to {
