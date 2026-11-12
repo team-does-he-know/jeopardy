@@ -6,18 +6,27 @@
   }
 
   let { animate = true, exiting = false }: Props = $props();
-
-  const TOTAL_TILES = 36;
 </script>
 
 <div class="title-background" class:animate class:exiting aria-hidden="true">
-  {#each { length: TOTAL_TILES } as _, index (index)}
+  {#each { length: 36 } as _, index (index)}
     <div class="background-tile" style:--index={index}></div>
   {/each}
 </div>
 
 <style>
   .title-background {
+    /*
+      Try to define when `JeopardyLogo` finishes and `IdentiticationText` finishes
+      sliding and bouncing in, respectively.
+    */
+
+    --character-count: 27;
+    --entrance-delay: calc(
+      var(--duration-deliberate-1) + (var(--character-count) - 1) *
+        var(--duration-rapid-1) + var(--duration-gentle-2)
+    );
+
     display: grid;
     position: absolute;
 
@@ -45,7 +54,10 @@
     z-index: 0;
 
     &.animate {
-      animation: background-drift 14s var(--ease-sine-in-out) infinite alternate;
+      animation:
+        background-fade-in var(--duration-slow-1) var(--ease-out-3)
+          var(--entrance-delay) backwards,
+        background-drift 14s var(--ease-sine-in-out) infinite alternate;
     }
 
     &.exiting {
@@ -82,6 +94,16 @@
     & .background-tile {
       animation: tile-pulse var(--pulse-duration, 6s) var(--ease-sine-in-out)
         var(--pulse-delay, 0s) infinite;
+    }
+  }
+
+  @keyframes background-fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
     }
   }
 
