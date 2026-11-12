@@ -37,16 +37,20 @@
 
 <style>
   .start {
-    height: 100%;
     display: flex;
+
     flex-direction: column;
     align-items: center;
     justify-content: center;
+
     gap: 4cqh;
+
+    height: 100%;
   }
 
   .prompt {
     margin: 0;
+
     font-family: var(--clue);
     font-size: 4cqh;
   }
@@ -54,6 +58,7 @@
   .error {
     margin: 0;
     padding: 1cqh 2cqw;
+
     background: var(--wrong);
     font-family: var(--clue);
     font-size: 2.6cqh;
