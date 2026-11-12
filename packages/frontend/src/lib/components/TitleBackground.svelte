@@ -54,16 +54,20 @@
     z-index: 0;
 
     &.animate {
-      animation: background-fade-in var(--duration-slow-1) var(--ease-out-3)
-        var(--entrance-delay) backwards;
-
       & .background-track {
         animation: background-scroll 120s linear infinite;
       }
 
       & .background-tile {
-        animation: tile-pulse var(--pulse-duration) var(--ease-sine-in-out)
-          var(--pulse-delay) infinite;
+        animation:
+          tile-enter var(--enter-duration) var(--ease-out-3)
+            var(--tile-entrance-delay) backwards,
+          tile-pulse var(--pulse-duration) var(--ease-sine-in-out)
+            calc(
+              var(--tile-entrance-delay) + var(--enter-duration) +
+                var(--pulse-offset)
+            )
+            infinite backwards;
       }
     }
 
@@ -93,11 +97,21 @@
   }
 
   .background-tile {
+    --column: mod(var(--index), 6);
+    --enter-duration: var(--duration-gentle-2);
+    --row: round(down, var(--index) / 6);
+    --radial-distance: hypot(var(--column) - 2.5, var(--row) - 2.5);
+    --tile-entrance-delay: calc(
+      var(--entrance-delay) + var(--radial-distance) * 0.14s +
+        var(--tile-jitter)
+    );
+    --tile-jitter: calc(mod(var(--index) * 7, 5) * 0.04s);
+
     --drift-x: calc((mod(var(--index), 3) - 1) * 3px);
     --drift-y: calc((mod(var(--index) * 5, 3) - 1) * 3.5px);
     --max-opacity: calc(0.15 + mod(var(--index) * 3, 18) / 100);
     --pulse-duration: calc(4s + mod(var(--index) * 13, 5) * 1s);
-    --pulse-delay: calc(-1s * mod(var(--index) * 1.7, 8));
+    --pulse-offset: calc(mod(var(--index) * 1.7, 4) * 1s);
 
     background-color: var(--cobalt-10);
     border: var(--border-size-1) rgb(from var(--white) r g b / 20%) solid;
@@ -115,16 +129,6 @@
     }
   }
 
-  @keyframes background-fade-in {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
-  }
-
   @keyframes background-scroll {
     from {
       transform: translate3d(0, 0, 0);
@@ -132,6 +136,20 @@
 
     to {
       transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @keyframes tile-enter {
+    from {
+      opacity: 0;
+
+      transform: translate3d(0, 0, 0) scale(0.85);
+    }
+
+    to {
+      opacity: 0.05;
+
+      transform: translate3d(0, 0, 0) scale(0.98);
     }
   }
 
