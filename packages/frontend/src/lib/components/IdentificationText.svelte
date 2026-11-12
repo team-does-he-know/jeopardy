@@ -38,7 +38,6 @@
     letter-spacing: var(--font-letterspacing-4);
     text-align: center;
 
-    user-select: none;
     text-shadow: 0 2px 10px rgb(from var(--cobalt-10) r g b / 60%);
   }
 
