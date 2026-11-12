@@ -23,23 +23,23 @@
 
 <style>
   .viewport {
-    position: fixed;
-    inset: 0;
     display: grid;
+    position: fixed;
+
     place-items: center;
-    background: #000;
+
+    inset: 0;
+
+    background: var(--black);
   }
 
   .stage {
     position: relative;
-    width: min(100vw, calc(100dvh * 16 / 9));
-    aspect-ratio: 16 / 9;
     container-type: size;
+
+    aspect-ratio: 16 / 9;
+    width: min(100vw, calc(100dvh * 16 / 9));
+
     overflow: hidden;
-    background: radial-gradient(
-      ellipse at center,
-      var(--jeopardy-blue) 0%,
-      var(--jeopardy-blue-dark) 100%
-    );
   }
 </style>
