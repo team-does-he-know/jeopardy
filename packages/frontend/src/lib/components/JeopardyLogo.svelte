@@ -47,7 +47,7 @@
       filter: blur(6px);
       opacity: 0;
 
-      transform: translateY(calc(var(--size-fluid-2) * -1)) scale(0.92);
+      transform: translateY(calc(var(--size-fluid-2) * -1)) scale(0.9);
     }
 
     to {
