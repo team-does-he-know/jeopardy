@@ -52,9 +52,10 @@
     grid-auto-flow: column;
 
     gap: var(--board-gap);
-    height: 100%;
     padding: var(--board-gap);
+
     width: 100%;
+    height: 100%;
 
     transform-origin: calc(100% - var(--zoom-inset)) var(--zoom-inset);
 
