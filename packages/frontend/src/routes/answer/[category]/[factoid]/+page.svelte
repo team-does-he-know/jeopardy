@@ -2,7 +2,7 @@
   import { onMount, tick } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import Podium from "#lib/components/PlayerPodium.svelte";
+  import PlayerPodium from "#lib/components/PlayerPodium.svelte";
   import { fitText } from "#lib/fitText.ts";
   import { money } from "#lib/format.ts";
   import { PLAYER_IDS } from "#lib/flow.ts";
@@ -178,7 +178,7 @@
     {#each players() as p, i (p.id)}
       {@const tried = !!active?.attemptedBy.includes(p.id)}
       <div class="slot">
-        <Podium
+        <PlayerPodium
           name={p.name}
           score={p.score}
           lit={answeringId === p.id}

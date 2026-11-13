@@ -17,7 +17,7 @@
     quitGame,
   } from "#lib/game.svelte.ts";
 
-  import Podium from "#lib/components/PlayerPodium.svelte";
+  import PlayerPodium from "#lib/components/PlayerPodium.svelte";
 
   // Look up the board and the players from state.
   const round = $derived(game.state?.rounds[0] ?? null);
@@ -82,7 +82,7 @@
 
     <div class="podium-row">
       {#each players() as p (p.id)}
-        <Podium
+        <PlayerPodium
           name={p.name}
           score={p.score}
           lit={!over && p.id === controlId}
