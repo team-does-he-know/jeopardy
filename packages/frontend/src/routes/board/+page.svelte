@@ -21,7 +21,7 @@
   import CategoryGrid from "#lib/components/CategoryGrid.svelte";
   import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
   import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
-  import PlayerPodium from "#lib/components/PlayerPodium.svelte";
+  import PlayerPodiums from "#lib/components/PlayerPodiums.svelte";
 
   // Look up the board and the players from state.
   const round = $derived(game.state?.rounds[0] ?? null);
@@ -60,17 +60,6 @@
       {/each}
     </CategoryGrid>
 
-    <div class="podium-row">
-      {#each players() as p (p.id)}
-        <PlayerPodium
-          name={p.name}
-          score={p.score}
-          lit={!over && p.id === controlId}
-          label={!over && p.id === controlId ? "Your pick" : ""}
-        />
-      {/each}
-    </div>
-
     {#if over}
       <div class="game-over" role="dialog" aria-label="Game over">
         <h2 class="shadowed">
@@ -78,16 +67,18 @@
             ? `${champions[0]?.name} wins!`
             : "It's a tie!"}
         </h2>
+
         <div class="finals">
-          {#each players() as p (p.id)}
+          {#each players() as player (player.id)}
             <div class="final-row">
-              <span class="final-name shadowed">{p.name}</span>
-              <span class="final shadowed" class:negative={p.score < 0}>
-                {money(p.score)}
+              <span class="final-name shadowed">{player.name}</span>
+              <span class="final shadowed" class:negative={player.score < 0}>
+                {money(player.score)}
               </span>
             </div>
           {/each}
         </div>
+
         <button onclick={playAgain}>Play again</button>
       </div>
     {:else if controlId}
@@ -95,6 +86,8 @@
     {/if}
   </section>
 {/if}
+
+<PlayerPodiums />
 
 <style>
   .screen {
@@ -104,14 +97,6 @@
     grid-template-rows: 1fr 17cqh;
     padding: 1.5cqh 1.5cqw 0;
     gap: 1.5cqh;
-  }
-
-  .podium-row {
-    display: flex;
-    justify-content: center;
-    gap: 6cqw;
-    align-items: flex-end;
-    min-height: 0;
   }
 
   .game-over {
