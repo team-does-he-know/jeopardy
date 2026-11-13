@@ -60,7 +60,7 @@
 </script>
 
 {#if round}
-  <section class="screen">
+  <div class="board-screen">
     <CategoryGrid animate={isGridAnimated} pullBack={isGridPulledBack}>
       {#each round.categories as category (category.title)}
         <CategoryColumn>
@@ -99,19 +99,22 @@
     {:else if controlId}
       <p class="turn shadowed">{playerName(controlId)}, pick a clue</p>
     {/if}
-  </section>
+  </div>
 {/if}
 
 <PlayerPodiums />
 
 <style>
-  .screen {
-    position: relative;
-    height: 100%;
+  .board-screen {
     display: grid;
+    position: relative;
+
     grid-template-rows: 1fr 17cqh;
-    padding: 1.5cqh 1.5cqw 0;
+
     gap: 1.5cqh;
+    padding: 1.5cqh 1.5cqw 0;
+
+    height: 100%;
   }
 
   .game-over {

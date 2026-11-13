@@ -29,11 +29,19 @@
 <style>
   .player-podiums {
     display: flex;
+    position: absolute;
+
     justify-content: center;
     align-items: flex-end;
 
     gap: 6cqw;
 
+    width: 100%;
     min-height: 0;
+
+    inset-inline-start: 0;
+    inset-block-end: 0;
+
+    z-index: var(--layer-important);
   }
 </style>
