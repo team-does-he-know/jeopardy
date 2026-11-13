@@ -29,24 +29,39 @@
   const over = $derived(isGameOver());
   const champions = $derived(over ? winners() : []);
 
-  onMount(() => {
-    guard(page.url.pathname);
-  });
+  let isGridAnimated = $state(true);
+  let isGridPulledBack = $state(false);
+
+  function playAgain() {
+    quitGame();
+    goto(paths.start());
+  }
 
   function select(category: number, factoid: number) {
     pickClue(category, factoid);
     goto(paths.prize({ category, factoid }));
   }
 
-  function playAgain() {
-    quitGame();
-    goto(paths.start());
-  }
+  onMount(() => {
+    guard(page.url.pathname);
+  });
+
+  $effect(() => {
+    if (!isGridAnimated || isGridPulledBack) {
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      isGridPulledBack = true;
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  });
 </script>
 
 {#if round}
   <section class="screen">
-    <CategoryGrid>
+    <CategoryGrid animate={isGridAnimated} pullBack={isGridPulledBack}>
       {#each round.categories as category (category.title)}
         <CategoryColumn>
           <CategoryTitleBox>{category.title}</CategoryTitleBox>
