@@ -1,18 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-
-  import { page } from "$app/state";
-
-  import { game, guard, players, isGameOver } from "#lib/game.svelte.ts";
+  import { game, players, isGameOver } from "#lib/game.svelte.ts";
 
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
 
   const controlId = $derived(game.state?.controlPlayerId ?? null);
   const over = $derived(isGameOver());
-
-  onMount(() => {
-    guard(page.url.pathname);
-  });
 </script>
 
 <div class="player-podiums">
