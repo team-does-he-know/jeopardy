@@ -9,13 +9,32 @@
 
   let { children }: LayoutProps = $props();
 
+  function routeName(id: string): string {
+    return id === "/" ? "root" : id.slice(1).replaceAll("/", "-");
+  }
+
   onNavigate((navigation) => {
+    const { from, to } = navigation;
+
     const { promise, resolve } = Promise.withResolvers<void>();
+    const types: string[] = [];
 
-    document.startViewTransition(async () => {
-      resolve();
+    if (from?.route.id) {
+      types.push(`from-${routeName(from.route.id)}`);
+    }
 
-      await navigation.complete;
+    if (to?.route.id) {
+      types.push(`to-${routeName(to.route.id)}`);
+    }
+
+    document.startViewTransition({
+      types,
+
+      async update() {
+        resolve();
+
+        await navigation.complete;
+      },
     });
 
     return promise;
@@ -31,6 +50,7 @@
   the viewport (letterboxed). Inside the stage, sizes use container units
   (cqw / cqh), so the whole layout scales as one piece.
 -->
+
 <div class="viewport">
   <main class="stage">
     {@render children()}
