@@ -76,4 +76,9 @@
 
     overflow: hidden;
   }
+
+  ::view-transition-new(root),
+  ::view-transition-old(root) {
+    animation-duration: var(--duration-slow-1);
+  }
 </style>
