@@ -1,9 +1,25 @@
 <script lang="ts">
   import "../app.css";
-  import favicon from "#lib/assets/favicon.svg";
+
+  import { onNavigate } from "$app/navigation";
+
   import type { LayoutProps } from "./$types";
 
+  import favicon from "#lib/assets/favicon.svg";
+
   let { children }: LayoutProps = $props();
+
+  onNavigate((navigation) => {
+    const { promise, resolve } = Promise.withResolvers<void>();
+
+    document.startViewTransition(async () => {
+      resolve();
+
+      await navigation.complete;
+    });
+
+    return promise;
+  });
 </script>
 
 <svelte:head>
