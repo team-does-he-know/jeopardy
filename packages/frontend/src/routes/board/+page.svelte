@@ -1,11 +1,23 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import { page } from '$app/state';
-  import Podium from '#lib/Podium.svelte';
-  import { fitText } from '#lib/fitText.ts';
-  import { money } from '#lib/format.ts';
-  import { game, guard, paths, pickClue, players, playerName, isGameOver, winners, quitGame } from '#lib/game.svelte.ts';
+  import { onMount } from "svelte";
+
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+
+  import { money } from "#lib/format.ts";
+  import {
+    game,
+    guard,
+    paths,
+    pickClue,
+    players,
+    playerName,
+    isGameOver,
+    winners,
+    quitGame,
+  } from "#lib/game.svelte.ts";
+
+  import Podium from "#lib/components/PlayerPodium.svelte";
 
   // Look up the board and the players from state.
   const round = $derived(game.state?.rounds[0] ?? null);
@@ -30,21 +42,38 @@
 
 {#if round}
   <section class="screen">
-    <div class="board" style="--cols: {round.categories.length}; --rows: {round.categories[0]?.clues.length ?? 5}">
+    <div
+      class="board"
+      style="--cols: {round.categories.length}; --rows: {round.categories[0]
+        ?.clues.length ?? 5}"
+    >
       {#each round.categories as category, c (c)}
-        <div class="cell category shadowed" style="grid-column: {c + 1}; grid-row: 1">
-          <span class="fit" use:fitText={{ text: category.title, maxRatio: 0.34 }}>{category.title}</span>
+        <div
+          class="cell category shadowed"
+          style="grid-column: {c + 1}; grid-row: 1"
+        >
+          <span
+            class="fit"
+            use:fitText={{ text: category.title, maxRatio: 0.34 }}
+            >{category.title}</span
+          >
         </div>
         {#each category.clues as clue, r (clue.id)}
           <button
             class="cell value shadowed"
             style="grid-column: {c + 1}; grid-row: {r + 2}"
             disabled={clue.used || over}
-            aria-label={clue.used ? `${category.title}, played` : `${category.title} for ${money(clue.value)}`}
+            aria-label={clue.used
+              ? `${category.title}, played`
+              : `${category.title} for ${money(clue.value)}`}
             onclick={() => select(c, r)}
           >
             {#if !clue.used}
-              <span class="fit" use:fitText={{ text: clue.value, maxRatio: 0.7 }}>{money(clue.value)}</span>
+              <span
+                class="fit"
+                use:fitText={{ text: clue.value, maxRatio: 0.7 }}
+                >{money(clue.value)}</span
+              >
             {/if}
           </button>
         {/each}
@@ -57,7 +86,7 @@
           name={p.name}
           score={p.score}
           lit={!over && p.id === controlId}
-          label={!over && p.id === controlId ? 'Your pick' : ''}
+          label={!over && p.id === controlId ? "Your pick" : ""}
         />
       {/each}
     </div>
@@ -65,13 +94,17 @@
     {#if over}
       <div class="game-over" role="dialog" aria-label="Game over">
         <h2 class="shadowed">
-          {champions.length === 1 ? `${champions[0]?.name} wins!` : "It's a tie!"}
+          {champions.length === 1
+            ? `${champions[0]?.name} wins!`
+            : "It's a tie!"}
         </h2>
         <div class="finals">
           {#each players() as p (p.id)}
             <div class="final-row">
               <span class="final-name shadowed">{p.name}</span>
-              <span class="final shadowed" class:negative={p.score < 0}>{money(p.score)}</span>
+              <span class="final shadowed" class:negative={p.score < 0}
+                >{money(p.score)}</span
+              >
             </div>
           {/each}
         </div>

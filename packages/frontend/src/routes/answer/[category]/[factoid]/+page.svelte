@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
-  import { goto } from '$app/navigation';
-  import { page } from '$app/state';
-  import Podium from '#lib/Podium.svelte';
-  import { fitText } from '#lib/fitText.ts';
-  import { money } from '#lib/format.ts';
-  import { PLAYER_IDS } from '#lib/flow.ts';
-  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from '#lib/config.ts';
+  import { onMount, tick } from "svelte";
+  import { goto } from "$app/navigation";
+  import { page } from "$app/state";
+  import Podium from "#lib/components/PlayerPodium.svelte";
+  import { fitText } from "#lib/fitText.ts";
+  import { money } from "#lib/format.ts";
+  import { PLAYER_IDS } from "#lib/flow.ts";
+  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/config.ts";
   import {
     answerTimedOut,
     buzz,
@@ -19,14 +19,16 @@
     players,
     revealClue,
     submitAnswer,
-  } from '#lib/game.svelte.ts';
-  import type { PageProps } from './$types';
+  } from "#lib/game.svelte.ts";
+  import type { PageProps } from "./$types";
 
   let { params }: PageProps = $props();
 
   const category = $derived(Number(params.category));
   const factoid = $derived(Number(params.factoid));
-  const clue = $derived(game.state?.rounds[0]?.categories[category]?.clues[factoid] ?? null);
+  const clue = $derived(
+    game.state?.rounds[0]?.categories[category]?.clues[factoid] ?? null,
+  );
   const phase = $derived(game.state?.phase ?? null);
   const active = $derived(game.state?.activeClue ?? null);
   const answeringId = $derived(active?.answeringPlayerId ?? null);
@@ -34,7 +36,7 @@
 
   let ready = $state(false);
   let leaving = false;
-  let response = $state('');
+  let response = $state("");
   let input = $state<HTMLInputElement | null>(null);
 
   onMount(() => {
@@ -46,11 +48,11 @@
   // Timers: a buzz window while buzzers are open, an answer clock once someone buzzes.
   $effect(() => {
     if (!ready || game.judging) return;
-    if (phase === 'buzzersOpen') {
+    if (phase === "buzzersOpen") {
       const t = setTimeout(buzzWindowClosed, BUZZ_WINDOW_MS);
       return () => clearTimeout(t);
     }
-    if (phase === 'answering') {
+    if (phase === "answering") {
       const t = setTimeout(answerTimedOut, ANSWER_TIME_MS);
       return () => clearTimeout(t);
     }
@@ -59,7 +61,11 @@
   // Clue finished (someone was right, both were wrong, or time ran out) -> Question screen.
   $effect(() => {
     if (!ready || leaving || !game.pending) return;
-    if (phase !== 'buzzersOpen' && phase !== 'answering' && phase !== 'reading') {
+    if (
+      phase !== "buzzersOpen" &&
+      phase !== "answering" &&
+      phase !== "reading"
+    ) {
       leaving = true;
       goto(paths.question({ category, factoid }));
     }
@@ -68,14 +74,16 @@
   // Put the cursor in the answer box for whoever buzzed in.
   $effect(() => {
     if (answeringId) {
-      response = '';
+      response = "";
       tick().then(() => input?.focus());
     }
   });
 
   function onKey(e: KeyboardEvent) {
     if (e.target instanceof HTMLInputElement || e.repeat) return;
-    const i = BUZZ_KEYS.indexOf(e.key.toLowerCase() as (typeof BUZZ_KEYS)[number]);
+    const i = BUZZ_KEYS.indexOf(
+      e.key.toLowerCase() as (typeof BUZZ_KEYS)[number],
+    );
     if (i < 0) return;
     const id = PLAYER_IDS[i];
     if (id && canBuzz(id)) {
@@ -91,10 +99,12 @@
   }
 
   function statusFor(id: string): string {
-    if (answeringId === id) return 'Answering…';
-    if (active?.attemptedBy.includes(id)) return 'Already tried';
+    if (answeringId === id) return "Answering…";
+    if (active?.attemptedBy.includes(id)) return "Already tried";
     const i = PLAYER_IDS.indexOf(id as (typeof PLAYER_IDS)[number]);
-    return phase === 'buzzersOpen' ? `Buzz: ${BUZZ_KEYS[i]?.toUpperCase()}` : '';
+    return phase === "buzzersOpen"
+      ? `Buzz: ${BUZZ_KEYS[i]?.toUpperCase()}`
+      : "";
   }
 </script>
 
@@ -103,13 +113,20 @@
 <!-- Answer Display Screen -->
 <section class="screen">
   {#if clue}
-    <div class="clue shadowed" use:fitText={{ text: clue.clue, maxRatio: 0.15 }}>{clue.clue}</div>
+    <div
+      class="clue shadowed"
+      use:fitText={{ text: clue.clue, maxRatio: 0.15 }}
+    >
+      {clue.clue}
+    </div>
   {/if}
 
   <div class="middle">
     {#if answeringId}
       <form class="answer" onsubmit={submit}>
-        <label for="response" class="who shadowed">{playerName(answeringId)}, your response:</label>
+        <label for="response" class="who shadowed"
+          >{playerName(answeringId)}, your response:</label
+        >
         <div class="row">
           <input
             id="response"
@@ -121,25 +138,37 @@
             placeholder="What is …?"
           />
           <button type="submit" disabled={game.judging || !response.trim()}>
-            {game.judging ? 'Judging…' : 'Answer'}
+            {game.judging ? "Judging…" : "Answer"}
           </button>
         </div>
         {#key answeringId}
-          <div class="clock" style="animation-duration: {ANSWER_TIME_MS}ms" class:paused={game.judging}></div>
+          <div
+            class="clock"
+            style="animation-duration: {ANSWER_TIME_MS}ms"
+            class:paused={game.judging}
+          ></div>
         {/key}
       </form>
-    {:else if phase === 'buzzersOpen'}
+    {:else if phase === "buzzersOpen"}
       <div class="open">
         {#if feedback && !feedback.correct}
           <p class="feedback wrong shadowed">
-            ✗ {playerName(feedback.playerId)}: {feedback.response ? `“${feedback.response}”` : 'out of time'}
-            {#if feedback.notAQuestion}<small>(phrase it as a question!)</small>{/if}
+            ✗ {playerName(feedback.playerId)}: {feedback.response
+              ? `“${feedback.response}”`
+              : "out of time"}
+            {#if feedback.notAQuestion}<small>(phrase it as a question!)</small
+              >{/if}
             · −{money(clue?.value)}
           </p>
         {/if}
-        <p class="hint shadowed">Buzz in! {BUZZ_KEYS.map((k) => k.toUpperCase()).join(' / ')}</p>
+        <p class="hint shadowed">
+          Buzz in! {BUZZ_KEYS.map((k) => k.toUpperCase()).join(" / ")}
+        </p>
         {#key active?.attemptedBy.length}
-          <div class="clock" style="animation-duration: {BUZZ_WINDOW_MS}ms"></div>
+          <div
+            class="clock"
+            style="animation-duration: {BUZZ_WINDOW_MS}ms"
+          ></div>
         {/key}
       </div>
     {/if}
@@ -149,7 +178,13 @@
     {#each players() as p, i (p.id)}
       {@const tried = !!active?.attemptedBy.includes(p.id)}
       <div class="slot">
-        <Podium name={p.name} score={p.score} lit={answeringId === p.id} dimmed={tried} label={statusFor(p.id)} />
+        <Podium
+          name={p.name}
+          score={p.score}
+          lit={answeringId === p.id}
+          dimmed={tried}
+          label={statusFor(p.id)}
+        />
         <button
           class="buzz"
           disabled={!canBuzz(p.id)}
