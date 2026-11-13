@@ -51,7 +51,7 @@
     --cell-opacity: 1;
     --cell-scale: 1;
     --columns: 6;
-    --pull-back-delay: var(--duration-slow-1);
+    --pull-back-delay: var(--duration-deliberate-1);
     --rows: 6;
     --reveal-base-delay: var(--duration-quick-2);
     --reveal-stagger: var(--duration-rapid-2);
