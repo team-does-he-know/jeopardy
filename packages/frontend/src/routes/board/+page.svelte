@@ -17,6 +17,10 @@
     quitGame,
   } from "#lib/game.svelte.ts";
 
+  import CategoryColumn from "#lib/components/CategoryColumn.svelte";
+  import CategoryGrid from "#lib/components/CategoryGrid.svelte";
+  import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
+  import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
 
   // Look up the board and the players from state.
@@ -42,43 +46,19 @@
 
 {#if round}
   <section class="screen">
-    <div
-      class="board"
-      style="--cols: {round.categories.length}; --rows: {round.categories[0]
-        ?.clues.length ?? 5}"
-    >
-      {#each round.categories as category, c (c)}
-        <div
-          class="cell category shadowed"
-          style="grid-column: {c + 1}; grid-row: 1"
-        >
-          <span
-            class="fit"
-            use:fitText={{ text: category.title, maxRatio: 0.34 }}
-            >{category.title}</span
-          >
-        </div>
-        {#each category.clues as clue, r (clue.id)}
-          <button
-            class="cell value shadowed"
-            style="grid-column: {c + 1}; grid-row: {r + 2}"
-            disabled={clue.used || over}
-            aria-label={clue.used
-              ? `${category.title}, played`
-              : `${category.title} for ${money(clue.value)}`}
-            onclick={() => select(c, r)}
-          >
-            {#if !clue.used}
-              <span
-                class="fit"
-                use:fitText={{ text: clue.value, maxRatio: 0.7 }}
-                >{money(clue.value)}</span
-              >
-            {/if}
-          </button>
-        {/each}
+    <CategoryGrid>
+      {#each round.categories as category (category.title)}
+        <CategoryColumn>
+          <CategoryTitleBox>{category.title}</CategoryTitleBox>
+
+          {#each category.clues as clue (clue.id)}
+            <CategoryPrizeBox disabled={clue.used}>
+              {money(clue.value)}
+            </CategoryPrizeBox>
+          {/each}
+        </CategoryColumn>
       {/each}
-    </div>
+    </CategoryGrid>
 
     <div class="podium-row">
       {#each players() as p (p.id)}
@@ -102,9 +82,9 @@
           {#each players() as p (p.id)}
             <div class="final-row">
               <span class="final-name shadowed">{p.name}</span>
-              <span class="final shadowed" class:negative={p.score < 0}
-                >{money(p.score)}</span
-              >
+              <span class="final shadowed" class:negative={p.score < 0}>
+                {money(p.score)}
+              </span>
             </div>
           {/each}
         </div>
@@ -124,72 +104,6 @@
     grid-template-rows: 1fr 17cqh;
     padding: 1.5cqh 1.5cqw 0;
     gap: 1.5cqh;
-  }
-
-  .board {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), 1fr);
-    grid-template-rows: 1.25fr repeat(var(--rows), 1fr);
-    gap: 0.6cqh;
-    padding: 0.6cqh;
-    background: #000;
-    min-height: 0;
-  }
-
-  .cell {
-    position: relative;
-    min-width: 0;
-    min-height: 0;
-    padding: 0.8cqh 0.6cqw;
-    background: var(--jeopardy-blue);
-    border: none;
-    display: grid;
-    place-items: center;
-  }
-
-  .fit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    line-height: 1.05;
-    overflow: hidden;
-    /* Never split a word; fitText shrinks the font until long words fit. */
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-  }
-
-  .category {
-    color: var(--white);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-  }
-
-  .category .fit {
-    font-family: var(--display);
-  }
-
-  .value {
-    color: var(--gold-deep);
-    font-family: var(--display);
-    transition: background 80ms ease;
-  }
-
-  .value .fit {
-    white-space: nowrap;
-  }
-
-  .value:hover:not(:disabled),
-  .value:focus-visible {
-    background: #2a30ff;
-    outline: none;
-  }
-
-  .value:disabled {
-    cursor: default;
   }
 
   .podium-row {
