@@ -14,7 +14,7 @@
 
 <CategoryBox>
   <span class="category-prize-box" class:disabled>
-    ${@render children?.()}
+    {@render children?.()}
   </span>
 </CategoryBox>
 
