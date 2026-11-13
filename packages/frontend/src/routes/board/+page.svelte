@@ -109,7 +109,7 @@
     display: grid;
     position: relative;
 
-    grid-template-rows: 1fr 17cqh;
+    grid-template-rows: 1fr 15cqh;
 
     gap: 1.5cqh;
     padding: 1.5cqh 1.5cqw 0;
