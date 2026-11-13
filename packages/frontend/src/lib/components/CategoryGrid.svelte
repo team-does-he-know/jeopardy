@@ -33,6 +33,7 @@
     --cell-opacity: 1;
     --cell-scale: 1;
     --columns: 6;
+    --pull-back-delay: var(--duration-slow-1);
     --rows: 6;
     --reveal-base-delay: var(--duration-quick-2);
     --reveal-stagger: var(--duration-rapid-2);
@@ -51,10 +52,9 @@
     grid-auto-flow: column;
 
     gap: var(--board-gap);
-    padding: var(--board-gap);
-
-    width: 100%;
     height: 100%;
+    padding: var(--board-gap);
+    width: 100%;
 
     transform-origin: calc(100% - var(--zoom-inset)) var(--zoom-inset);
 
@@ -68,7 +68,8 @@
     &.pull-back {
       transform: scale(1);
 
-      transition: transform var(--duration-deliberate-2) var(--ease-expo-out);
+      transition: transform var(--duration-deliberate-2) var(--ease-expo-out)
+        var(--pull-back-delay);
     }
   }
 </style>

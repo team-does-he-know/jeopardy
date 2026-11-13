@@ -25,7 +25,8 @@
   .category-box {
     --manhattan-distance: calc(var(--columns) - 1 - var(--column) + var(--row));
     --reveal-delay: calc(
-      var(--reveal-base-delay) + var(--manhattan-distance) *
+      var(--reveal-base-delay) + min(1, var(--manhattan-distance)) *
+        var(--pull-back-delay, 0s) + var(--manhattan-distance) *
         var(--reveal-stagger)
     );
 
