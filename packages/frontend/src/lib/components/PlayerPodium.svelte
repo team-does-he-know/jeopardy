@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { money } from './format.ts';
+  import { money } from "../format.ts";
 
   let {
     name,
     score,
     lit = false,
     dimmed = false,
-    label = '',
+    label = "",
   }: {
     name: string;
     score: number;
@@ -56,7 +56,8 @@
   }
 
   .podium.lit {
-    filter: drop-shadow(0 0 1.4cqh var(--gold)) drop-shadow(0 0 0.5cqh var(--gold));
+    filter: drop-shadow(0 0 1.4cqh var(--gold))
+      drop-shadow(0 0 0.5cqh var(--gold));
   }
 
   .score {
