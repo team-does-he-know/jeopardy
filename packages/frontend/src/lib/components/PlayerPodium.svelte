@@ -166,7 +166,12 @@
   .score {
     flex: 0 0 35%;
 
-    background-color: var(--cobalt-12);
+    background-image: radial-gradient(
+      ellipse at center,
+      lch(from var(--cobalt-11) calc(l + 5) c h) 0%,
+      var(--cobalt-12) 90%,
+      lch(from var(--cobalt-11) calc(l - 5) c h) 100%
+    );
     font-family: var(--font-oswald);
     font-size: 23cqh;
 
@@ -176,7 +181,12 @@
   .name {
     flex: 1;
 
-    background-color: var(--cobalt-10);
+    background-image: linear-gradient(
+      180deg,
+      lch(from var(--cobalt-10) calc(l + 5) c h) 0%,
+      var(--cobalt-11) 50%,
+      lch(from var(--cobalt-12) calc(l - 10) c h) 100%
+    );
     border-bottom: none;
     font-family: var(--font-caveat);
     font-size: 36cqh;
