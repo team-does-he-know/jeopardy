@@ -11,7 +11,6 @@
     paths,
     pickClue,
     players,
-    playerName,
     isGameOver,
     winners,
     quitGame,
@@ -25,7 +24,6 @@
 
   // Look up the board and the players from state.
   const round = $derived(game.state?.rounds[0] ?? null);
-  const controlId = $derived(game.state?.controlPlayerId ?? null);
   const over = $derived(isGameOver());
   const champions = $derived(over ? winners() : []);
 
@@ -96,8 +94,6 @@
 
         <button onclick={playAgain}>Play again</button>
       </div>
-    {:else if controlId}
-      <p class="turn shadowed">{playerName(controlId)}, pick a clue</p>
     {/if}
   </div>
 {/if}
@@ -155,16 +151,6 @@
   .final {
     margin: 0;
     font-size: 12cqh;
-    color: var(--gold);
-  }
-
-  .turn {
-    position: absolute;
-    left: 2cqw;
-    bottom: 2cqh;
-    margin: 0;
-    font-family: var(--clue);
-    font-size: 2.6cqh;
     color: var(--gold);
   }
 

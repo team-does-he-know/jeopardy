@@ -1,101 +1,255 @@
 <script lang="ts">
-  import { money } from "../format.ts";
+  import type { Player } from "@jeopardy/game-engine";
 
-  let {
-    name,
-    score,
-    lit = false,
-    dimmed = false,
-    label = "",
-  }: {
-    name: string;
-    score: number;
-    /** Glow around the podium (has control / buzzed in). */
-    lit?: boolean;
-    /** Greyed out (already tried this clue). */
-    dimmed?: boolean;
-    /** Small caption under the podium, e.g. "Buzz: A". */
-    label?: string;
-  } = $props();
+  import { fitText } from "#lib/actions/fit-text.ts";
+  import { money } from "#lib/format.ts";
+  import { game, isGameOver } from "#lib/game.svelte.ts";
+
+  import PlayerPodiumPointer from "#lib/components/PlayerPodiumPointer.svelte";
+
+  const PodiumState = {
+    STATE_ACTIVE: "active",
+
+    STATE_INACTIVE: "inactive",
+
+    STATE_NEUTRAL: "neutral",
+  } as const;
+
+  type PodiumState = (typeof PodiumState)[keyof typeof PodiumState];
+
+  interface Props {
+    readonly player: Player;
+  }
+
+  let { player }: Props = $props();
+
+  const attempt = $derived(
+    game.attempts.find((entry) => entry.playerId === player.id) ?? null,
+  );
+
+  const state = $derived.by<PodiumState>(() => {
+    const controlPlayerId = game.state?.controlPlayerId;
+
+    if (isGameOver() || !controlPlayerId) {
+      return PodiumState.STATE_NEUTRAL;
+    }
+
+    return !attempt && player.id === controlPlayerId
+      ? PodiumState.STATE_ACTIVE
+      : PodiumState.STATE_INACTIVE;
+  });
 </script>
 
-<!-- Faux abstract podium representing a player. -->
-<div class="wrap" class:dimmed>
-  <div class="podium" class:lit aria-label="{name}: {money(score)}">
-    <div class="score shadowed" class:negative={score < 0}>{money(score)}</div>
-    <div class="name">{name}</div>
-    <div class="base"></div>
+<div
+  class="podium"
+  class:blink-correct={attempt?.correct}
+  class:blink-incorrect={attempt?.correct === false}
+  data-state={state}
+>
+  <PlayerPodiumPointer active={state === PodiumState.STATE_ACTIVE} />
+
+  <div class="light"></div>
+  <div class="score">
+    <span use:fitText={{ max: 23, min: 8, step: 0.5, unit: "cqh" }}>
+      {money(player.score)}
+    </span>
   </div>
-  {#if label}
-    <div class="label">{label}</div>
-  {/if}
+  <div class="name">
+    <span use:fitText={{ max: 36, min: 8, step: 0.5, unit: "cqh" }}>
+      {player.name}
+    </span>
+  </div>
 </div>
 
 <style>
-  .wrap {
-    display: grid;
-    grid-template-rows: 1fr auto;
-    justify-items: center;
-    gap: 0.6cqh;
-    height: 100%;
-    transition: opacity 150ms ease;
+  @property --podium-glow {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
   }
 
-  .wrap.dimmed {
-    opacity: 0.45;
+  @property --podium-outline {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
   }
 
   .podium {
-    display: grid;
-    grid-template-rows: 46% 30% 24%;
-    width: 15cqw;
-    height: 100%;
-    min-height: 0;
-    filter: drop-shadow(0 0.4cqh 0.6cqh rgb(0 0 0 / 0.5));
-    transition: filter 150ms ease;
+    --podium-duration: var(--duration-deliberate-1);
+    --podium-ease: var(--ease-out-4);
+    --podium-gap: calc(var(--size-fluid-1) * 0.25);
+    --podium-glow: rgb(from var(--black) r g b / 85%);
+    --podium-outline: var(--gray-9);
+
+    display: flex;
+    position: relative;
+
+    container-type: size;
+    flex-direction: column;
+
+    gap: var(--podium-gap);
+    padding: var(--podium-gap) calc(var(--size-fluid-1) * 0.5) 0;
+
+    height: 90%;
+
+    background-color: var(--gray-11);
+    border: var(--border-size-2) var(--podium-outline) solid;
+    border-bottom: none;
+    border-radius: var(--radius-2) var(--radius-2) 0 0;
+
+    box-shadow: 0 calc(var(--size-fluid-1) * -0.5) var(--size-fluid-2)
+      var(--podium-glow);
+
+    transform-origin: bottom center;
+    transition:
+      --podium-glow var(--podium-duration) var(--ease-2),
+      --podium-outline var(--podium-duration) var(--ease-2),
+      filter var(--podium-duration) var(--podium-ease),
+      height var(--podium-duration) var(--podium-ease),
+      opacity var(--podium-duration) var(--podium-ease),
+      transform var(--podium-duration) var(--podium-ease);
+
+    &[data-state="active"] {
+      --podium-glow: lch(from var(--amber-5) l c h / 25%);
+      --podium-outline: var(--amber-5);
+
+      height: 100%;
+
+      box-shadow: 0 calc(var(--size-fluid-1) * -0.5) var(--size-fluid-3)
+        var(--podium-glow);
+
+      .light {
+        background-color: var(--white);
+
+        box-shadow:
+          0 0 var(--size-fluid-1) var(--white),
+          0 0 var(--size-fluid-2) var(--amber-5);
+      }
+    }
+
+    &[data-state="inactive"] {
+      height: 78%;
+
+      opacity: 0.58;
+      filter: brightness(0.78);
+
+      transform: scale(0.95);
+    }
+
+    &.blink-correct {
+      animation: podium-blink-correct var(--duration-deliberate-2)
+        var(--ease-in-out-2);
+    }
+
+    &.blink-incorrect {
+      animation: podium-blink-incorrect var(--duration-deliberate-2)
+        var(--ease-in-out-2);
+    }
   }
 
-  .podium.lit {
-    filter: drop-shadow(0 0 1.4cqh var(--gold))
-      drop-shadow(0 0 0.5cqh var(--gold));
+  .light {
+    flex: 0 0 6%;
+
+    width: 100%;
+
+    background-color: var(--gray-10);
+    border-radius: var(--radius-1);
+
+    transition:
+      background-color var(--podium-duration) var(--ease-2),
+      box-shadow var(--podium-duration) var(--ease-2);
+  }
+
+  .score,
+  .name {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: var(--border-size-1) solid var(--black);
+    color: var(--white);
+    font-weight: var(--font-weight-7);
+    letter-spacing: var(--font-letterspacing-1);
   }
 
   .score {
-    display: grid;
-    place-items: center;
-    background: var(--jeopardy-navy);
-    border: 0.35cqh solid #6b6b8f;
-    border-bottom: none;
-    font-size: 4.6cqh;
-    letter-spacing: 0.05em;
-  }
+    flex: 0 0 35%;
 
-  .score.negative {
-    color: var(--wrong);
+    background-image: radial-gradient(
+      ellipse at center,
+      lch(from var(--cobalt-11) calc(l + 5) c h) 0%,
+      var(--cobalt-12) 90%,
+      lch(from var(--cobalt-11) calc(l - 5) c h) 100%
+    );
+
+    span {
+      font-family: var(--font-oswald);
+      font-size: 23cqh;
+      white-space: nowrap;
+
+      text-shadow: var(--text-outline-shadow-1);
+    }
   }
 
   .name {
-    display: grid;
-    place-items: center;
-    padding-inline: 0.5cqw;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    background: linear-gradient(#1b1b1b, #3a3a3a);
-    border-inline: 0.35cqh solid #6b6b8f;
-    color: var(--white);
-    font-family: var(--clue);
-    font-size: 2.4cqh;
+    flex: 1;
+
+    min-height: 0;
+
+    background-image: linear-gradient(
+      180deg,
+      lch(from var(--cobalt-10) calc(l + 5) c h) 0%,
+      var(--cobalt-11) 50%,
+      lch(from var(--cobalt-12) calc(l - 10) c h) 100%
+    );
+    border-bottom: none;
+
+    span {
+      font-family: var(--font-caveat);
+      font-size: 36cqh;
+      line-height: 1;
+      white-space: nowrap;
+
+      text-shadow: var(--text-drop-shadow-1);
+    }
   }
 
-  .base {
-    background: linear-gradient(#8a6a2a, var(--gold-deep) 40%, #8a6a2a);
-    clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+  @keyframes podium-blink-correct {
+    0%,
+    100% {
+      --podium-glow: lch(from var(--amber-5) l c h / 25%);
+      --podium-outline: var(--amber-5);
+    }
+
+    22%,
+    68% {
+      --podium-glow: lch(from var(--green-6) l c h / 65%);
+      --podium-outline: var(--green-6);
+    }
+
+    45% {
+      --podium-glow: lch(from var(--green-6) l c h / 20%);
+      --podium-outline: var(--green-9);
+    }
   }
 
-  .label {
-    font-family: var(--clue);
-    font-size: 2cqh;
-    opacity: 0.85;
+  @keyframes podium-blink-incorrect {
+    0%,
+    100% {
+      --podium-glow: lch(from var(--amber-5) l c h / 25%);
+      --podium-outline: var(--amber-5);
+    }
+
+    22%,
+    68% {
+      --podium-glow: lch(from var(--red-6) l c h / 65%);
+      --podium-outline: var(--red-6);
+    }
+
+    45% {
+      --podium-glow: lch(from var(--red-6) l c h / 20%);
+      --podium-outline: var(--red-9);
+    }
   }
 </style>
