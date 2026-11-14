@@ -139,8 +139,9 @@
   }
 
   .light {
+    flex: 0 0 3%;
+
     width: 100%;
-    height: 4cqh;
 
     background-color: var(--gray-10);
     border-radius: var(--radius-1);
@@ -181,6 +182,8 @@
   .name {
     flex: 1;
 
+    min-height: 0;
+
     background-image: linear-gradient(
       180deg,
       lch(from var(--cobalt-10) calc(l + 5) c h) 0%,
@@ -190,6 +193,7 @@
     border-bottom: none;
     font-family: var(--font-caveat);
     font-size: 36cqh;
+    line-height: 1;
 
     text-shadow: var(--text-drop-shadow-1);
   }
