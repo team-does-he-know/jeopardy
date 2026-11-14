@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Player } from "@jeopardy/game-engine";
 
+  import { fitText } from "#lib/actions/fit-text.ts";
   import { money } from "#lib/format.ts";
   import { game, isGameOver } from "#lib/game.svelte.ts";
 
@@ -48,8 +49,16 @@
   <PlayerPodiumPointer active={state === PodiumState.STATE_ACTIVE} />
 
   <div class="light"></div>
-  <div class="score">{money(player.score)}</div>
-  <div class="name">{player.name}</div>
+  <div class="score">
+    <span use:fitText={{ max: 23, min: 8, step: 0.5, unit: "cqh" }}>
+      {money(player.score)}
+    </span>
+  </div>
+  <div class="name">
+    <span use:fitText={{ max: 36, min: 8, step: 0.5, unit: "cqh" }}>
+      {player.name}
+    </span>
+  </div>
 </div>
 
 <style>
@@ -139,7 +148,7 @@
   }
 
   .light {
-    flex: 0 0 3%;
+    flex: 0 0 6%;
 
     width: 100%;
 
@@ -173,10 +182,14 @@
       var(--cobalt-12) 90%,
       lch(from var(--cobalt-11) calc(l - 5) c h) 100%
     );
-    font-family: var(--font-oswald);
-    font-size: 23cqh;
 
-    text-shadow: var(--text-outline-shadow-1);
+    span {
+      font-family: var(--font-oswald);
+      font-size: 23cqh;
+      white-space: nowrap;
+
+      text-shadow: var(--text-outline-shadow-1);
+    }
   }
 
   .name {
@@ -191,11 +204,15 @@
       lch(from var(--cobalt-12) calc(l - 10) c h) 100%
     );
     border-bottom: none;
-    font-family: var(--font-caveat);
-    font-size: 36cqh;
-    line-height: 1;
 
-    text-shadow: var(--text-drop-shadow-1);
+    span {
+      font-family: var(--font-caveat);
+      font-size: 36cqh;
+      line-height: 1;
+      white-space: nowrap;
+
+      text-shadow: var(--text-drop-shadow-1);
+    }
   }
 
   @keyframes podium-blink-correct {
