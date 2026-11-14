@@ -94,8 +94,12 @@
   --duration-glacial-1: 4000ms;
   --duration-glacial-2: 5000ms;
 
-  /* Creating separate font stacks for Anton and Oswald using Open Props' font stacks. */
+  /*
+    Creating separate font stacks for Anton, Caveat, and Oswald using Open Props'
+    font stacks.
+  */
   --font-anton: "Anton", var(--font-industrial);
+  --font-caveat: "Caveat", var(--font-handwritten);
   --font-oswald: "Oswald", var(--font-industrial);
 
   --text-drop-shadow-color: rgb(37, 38, 39);
