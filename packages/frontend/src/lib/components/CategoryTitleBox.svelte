@@ -28,6 +28,8 @@
     font-weight: var(--font-weight-7);
     letter-spacing: var(--font-letterspacing-1);
     line-height: var(--font-lineheight-0);
+    text-shadow: var(--text-drop-shadow-1);
+
     text-transform: uppercase;
     text-wrap: balance;
   }
