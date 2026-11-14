@@ -24,7 +24,6 @@
 
   // Look up the board and the players from state.
   const round = $derived(game.state?.rounds[0] ?? null);
-  const controlId = $derived(game.state?.controlPlayerId ?? null);
   const over = $derived(isGameOver());
   const champions = $derived(over ? winners() : []);
 
