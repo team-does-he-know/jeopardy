@@ -15,7 +15,7 @@
   const rowIndex = hasColumnContext() ? getColumnContext()() : 0;
 </script>
 
-<div class="category-box" style:--row={rowIndex}>
+<div class="category-box" data-row={rowIndex} style:--row={rowIndex}>
   <span class="box-content">
     {@render children?.()}
   </span>
@@ -40,9 +40,23 @@
     min-width: 0;
     padding: var(--size-fluid-1);
 
-    background-color: var(--cobalt-10);
+    background-image: linear-gradient(
+      145deg,
+      lch(from var(--cobalt-10) calc(l + 4) c h) 0%,
+      var(--cobalt-10) 50%,
+      lch(from var(--cobalt-10) calc(l - 6) c h) 100%
+    );
 
     text-align: center;
+
+    &[data-row="0"] {
+      background-image: linear-gradient(
+        180deg,
+        var(--cobalt-10) 0%,
+        lch(from var(--cobalt-10) calc(l - 5) c h) 60%,
+        lch(from var(--cobalt-10) calc(l - 10) c h) 100%
+      );
+    }
   }
 
   .box-content {
