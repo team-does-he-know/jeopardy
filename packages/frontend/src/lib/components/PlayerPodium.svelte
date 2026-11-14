@@ -22,6 +22,10 @@
 
   let { player }: Props = $props();
 
+  const attempt = $derived(
+    game.attempts.find((entry) => entry.playerId === player.id) ?? null,
+  );
+
   const state = $derived.by<PodiumState>(() => {
     const controlPlayerId = game.state?.controlPlayerId;
 
@@ -29,17 +33,18 @@
       return PodiumState.STATE_NEUTRAL;
     }
 
-    const hasAttempted = game.attempts.some(
-      (attempt) => attempt.playerId === player.id,
-    );
-
-    return !hasAttempted && player.id === controlPlayerId
+    return !attempt && player.id === controlPlayerId
       ? PodiumState.STATE_ACTIVE
       : PodiumState.STATE_INACTIVE;
   });
 </script>
 
-<div class="podium" data-state={state}>
+<div
+  class="podium"
+  class:blink-correct={attempt?.correct}
+  class:blink-incorrect={attempt?.correct === false}
+  data-state={state}
+>
   <PlayerPodiumPointer active={state === PodiumState.STATE_ACTIVE} />
 
   <div class="light"></div>
@@ -48,10 +53,24 @@
 </div>
 
 <style>
+  @property --podium-glow {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+  }
+
+  @property --podium-outline {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: transparent;
+  }
+
   .podium {
     --podium-duration: var(--duration-deliberate-1);
     --podium-ease: var(--ease-out-4);
     --podium-gap: calc(var(--size-fluid-1) * 0.25);
+    --podium-glow: rgb(from var(--black) r g b / 85%);
+    --podium-outline: var(--gray-9);
 
     display: flex;
     position: relative;
@@ -65,29 +84,30 @@
     height: 90%;
 
     background-color: var(--gray-11);
-    border: var(--border-size-2) var(--gray-9) solid;
+    border: var(--border-size-2) var(--podium-outline) solid;
     border-bottom: none;
     border-radius: var(--radius-2) var(--radius-2) 0 0;
 
     box-shadow: 0 calc(var(--size-fluid-1) * -0.5) var(--size-fluid-2)
-      rgb(from var(--black) r g b / 85%);
+      var(--podium-glow);
 
     transform-origin: bottom center;
     transition:
-      border-color var(--podium-duration) var(--ease-2),
-      box-shadow var(--podium-duration) var(--ease-2),
+      --podium-glow var(--podium-duration) var(--ease-2),
+      --podium-outline var(--podium-duration) var(--ease-2),
       filter var(--podium-duration) var(--podium-ease),
       height var(--podium-duration) var(--podium-ease),
       opacity var(--podium-duration) var(--podium-ease),
       transform var(--podium-duration) var(--podium-ease);
 
     &[data-state="active"] {
+      --podium-glow: lch(from var(--amber-5) l c h / 25%);
+      --podium-outline: var(--amber-5);
+
       height: 100%;
 
-      border-color: var(--amber-5);
-
       box-shadow: 0 calc(var(--size-fluid-1) * -0.5) var(--size-fluid-3)
-        lch(from var(--amber-5) l c h / 25%);
+        var(--podium-glow);
 
       .light {
         background-color: var(--white);
@@ -105,6 +125,16 @@
       filter: brightness(0.78);
 
       transform: scale(0.95);
+    }
+
+    &.blink-correct {
+      animation: podium-blink-correct var(--duration-deliberate-2)
+        var(--ease-in-out-2);
+    }
+
+    &.blink-incorrect {
+      animation: podium-blink-incorrect var(--duration-deliberate-2)
+        var(--ease-in-out-2);
     }
   }
 
@@ -152,5 +182,43 @@
     font-size: 36cqh;
 
     text-shadow: var(--text-drop-shadow-1);
+  }
+
+  @keyframes podium-blink-correct {
+    0%,
+    100% {
+      --podium-glow: lch(from var(--amber-5) l c h / 25%);
+      --podium-outline: var(--amber-5);
+    }
+
+    22%,
+    68% {
+      --podium-glow: lch(from var(--green-6) l c h / 65%);
+      --podium-outline: var(--green-6);
+    }
+
+    45% {
+      --podium-glow: lch(from var(--green-6) l c h / 20%);
+      --podium-outline: var(--green-9);
+    }
+  }
+
+  @keyframes podium-blink-incorrect {
+    0%,
+    100% {
+      --podium-glow: lch(from var(--amber-5) l c h / 25%);
+      --podium-outline: var(--amber-5);
+    }
+
+    22%,
+    68% {
+      --podium-glow: lch(from var(--red-6) l c h / 65%);
+      --podium-outline: var(--red-6);
+    }
+
+    45% {
+      --podium-glow: lch(from var(--red-6) l c h / 20%);
+      --podium-outline: var(--red-9);
+    }
   }
 </style>

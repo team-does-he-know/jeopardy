@@ -25,7 +25,7 @@
     height: var(--size-fluid-2);
 
     filter: drop-shadow(
-      0 0 var(--size-fluid-1) lch(from var(--amber-5) l c h / 65%)
+      0 0 var(--size-fluid-1) lch(from var(--podium-glow) l c h / 65%)
     );
 
     opacity: 0;
@@ -50,7 +50,7 @@
   }
 
   .frame {
-    fill: var(--amber-5);
+    fill: var(--podium-outline, var(--amber-5));
     stroke: var(--black);
     stroke-width: 0.9;
   }
