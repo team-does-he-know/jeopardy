@@ -1,37 +1,30 @@
 <script lang="ts">
-  import { game, players, isGameOver } from "#lib/game.svelte.ts";
+  import { players } from "#lib/game.svelte.ts";
 
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
-
-  const controlId = $derived(game.state?.controlPlayerId ?? null);
-  const over = $derived(isGameOver());
 </script>
 
 <div class="player-podiums">
   {#each players() as player (player.id)}
-    <PlayerPodium
-      name={player.name}
-      score={player.score}
-      lit={!over && player.id === controlId}
-      label={!over && player.id === controlId ? "Your pick" : ""}
-    />
+    <PlayerPodium {player} />
   {/each}
 </div>
 
 <style>
   .player-podiums {
-    display: flex;
+    display: grid;
     position: absolute;
 
+    grid-auto-flow: column;
+    grid-auto-columns: 16cqw;
     justify-content: center;
-    align-items: flex-end;
-
+    align-items: end;
     gap: 6cqw;
 
-    width: 100%;
-    min-height: 0;
+    height: 12cqh;
+    padding-top: var(--size-fluid-2);
 
-    inset-inline-start: 0;
+    inset-inline: 0;
     inset-block-end: 0;
 
     z-index: var(--layer-important);
