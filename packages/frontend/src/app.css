@@ -12,6 +12,15 @@
 }
 
 @font-face {
+  src: url("/fonts/Caveat-VariableFont_wght") format("truetype");
+
+  font-family: "Oswald";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   src: url("/fonts/Oswald-VariableFont_wght.ttf") format("truetype");
 
   font-family: "Oswald";
