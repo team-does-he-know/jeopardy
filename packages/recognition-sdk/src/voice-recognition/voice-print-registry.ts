@@ -7,7 +7,18 @@ import {
   initSpeakerIdentificationModule,
 } from "@sherpaw/speaker-identification";
 
+import type { Event, EventCallback } from "../util/event";
+import { makeEvent } from "../util/event";
+
+export type VoicePrintClearCallback = EventCallback<void>;
+
+export type VoicePrintDeserializeCallback = EventCallback<void>;
+
+export type VoicePrintEnrollCallback = EventCallback<VoicePrintIdentifier>;
+
 export type VoicePrintIdentifier = `vp_${string}`;
+
+export type VoicePrintRemoveCallback = EventCallback<VoicePrintIdentifier>;
 
 export interface SerializedVoicePrint {
   readonly embeddings: readonly (readonly number[])[];
@@ -28,6 +39,14 @@ export interface VoicePrintRegistryOptions {
 }
 
 export interface VoicePrintRegistry {
+  readonly EVENT_CLEAR: Event<void>;
+
+  readonly EVENT_DESERIALIZE: Event<void>;
+
+  readonly EVENT_ENROLL: Event<VoicePrintIdentifier>;
+
+  readonly EVENT_REMOVE: Event<VoicePrintIdentifier>;
+
   readonly identifiers: readonly VoicePrintIdentifier[];
 
   readonly isInitialized: boolean;
@@ -165,9 +184,22 @@ function parseSerializedVoicePrintRegistry(
 }
 
 export function makeVoicePrintRegistry(): VoicePrintRegistry {
+  const EVENT_CLEAR = makeEvent<void>();
+  const EVENT_DESERIALIZE = makeEvent<void>();
+  const EVENT_ENROLL = makeEvent<VoicePrintIdentifier>();
+  const EVENT_REMOVE = makeEvent<VoicePrintIdentifier>();
+
   const voicePrints: VoicePrintMap = new Map();
 
   let database: InMemoryDB | null = null;
+
+  function clearDatabase(targetDatabase: InMemoryDB): void {
+    for (const identifier of voicePrints.keys()) {
+      targetDatabase.remove(identifier);
+    }
+
+    voicePrints.clear();
+  }
 
   function loadVoicePrints(
     targetDatabase: InMemoryDB,
@@ -185,6 +217,11 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
   }
 
   return {
+    EVENT_CLEAR,
+    EVENT_DESERIALIZE,
+    EVENT_ENROLL,
+    EVENT_REMOVE,
+
     get identifiers() {
       return Array.from(voicePrints.keys());
     },
@@ -207,11 +244,8 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
         );
       }
 
-      for (const identifier of voicePrints.keys()) {
-        database.remove(identifier);
-      }
-
-      voicePrints.clear();
+      clearDatabase(database);
+      EVENT_CLEAR.dispatch();
     },
 
     deserialize(serialized) {
@@ -228,16 +262,18 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
 
       const previousVoicePrints: VoicePrintMap = new Map(voicePrints);
 
-      this.clear();
+      clearDatabase(database);
 
       try {
         loadVoicePrints(database, nextVoicePrints);
       } catch (error) {
-        this.clear();
+        clearDatabase(database);
         loadVoicePrints(database, previousVoicePrints);
 
         throw error;
       }
+
+      EVENT_DESERIALIZE.dispatch();
     },
 
     enroll(embeddings) {
@@ -259,6 +295,8 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
       }
 
       voicePrints.set(identifier, clonedEmbeddings);
+      EVENT_ENROLL.dispatch(identifier);
+
       return identifier;
     },
 
@@ -308,6 +346,7 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
 
       if (removed) {
         voicePrints.delete(identifier);
+        EVENT_REMOVE.dispatch(identifier);
       }
 
       return removed;

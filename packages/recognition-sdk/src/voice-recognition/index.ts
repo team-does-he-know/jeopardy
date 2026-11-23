@@ -13,9 +13,13 @@ export type {
 export type {
   SerializedVoicePrint,
   SerializedVoicePrintRegistry,
+  VoicePrintClearCallback,
+  VoicePrintDeserializeCallback,
+  VoicePrintEnrollCallback,
   VoicePrintIdentifier,
   VoicePrintRegistry,
   VoicePrintRegistryOptions,
+  VoicePrintRemoveCallback,
 } from "./voice-print-registry";
 export { makeVoicePrintRegistry } from "./voice-print-registry";
 
