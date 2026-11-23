@@ -3,7 +3,6 @@
 
   import {
     choice,
-    makeTypeSafeClient,
     makeIntentQuery,
     makeVoiceTracker,
   } from "@jeopardy/recognition-sdk";
@@ -12,8 +11,7 @@
     MOONSHINE_RESOURCE_PREFIX,
     resourceLoader,
   } from "#lib/services/resources.ts";
-
-  const client = makeTypeSafeClient("http://localhost:1234");
+  import { typeSafeClient } from "#lib/services/type-safe-client.ts";
 
   const irisQuery = makeIntentQuery(
     choice("What is the speaker saying to Iris or someone similarly named?", {
@@ -37,7 +35,7 @@
     const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
       async ({ text }) => {
         console.log({ text });
-        const [irisChoice] = await client.systemOne(irisQuery(text));
+        const [irisChoice] = await typeSafeClient.systemOne(irisQuery(text));
 
         if (irisChoice.confidence >= 0.8) {
           const { irisGreeted, irisInsulted } = irisChoice.probabilities;
