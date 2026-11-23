@@ -2,7 +2,6 @@
   import type { Snippet } from "svelte";
   import { onMount } from "svelte";
 
-  import { voicePrintRegistry } from "#lib/services/voice-print-registry.ts";
   import { voiceTracker } from "#lib/services/voice-tracker.ts";
 
   interface Props {
@@ -15,7 +14,6 @@
 
   async function dispose(): Promise<void> {
     await voiceTracker[Symbol.asyncDispose]();
-    voicePrintRegistry[Symbol.dispose]();
   }
 
   async function initialize(): Promise<void> {
