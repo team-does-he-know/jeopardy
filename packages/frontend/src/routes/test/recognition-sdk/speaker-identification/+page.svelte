@@ -11,6 +11,7 @@
   import { makeRandomNumberGenerator } from "#lib/random.ts";
   import { voicePrintRegistry } from "#lib/services/voice-print-registry.ts";
   import { voiceTracker } from "#lib/services/voice-tracker.ts";
+  import { downloadFile } from "#lib/util/download.ts";
 
   interface EnrollmentDirection {
     readonly instruction: string;
@@ -88,6 +89,7 @@
   }
 
   let disposed = false;
+  let dumpInput: HTMLInputElement | null = null;
 
   let activeEnrollment = $state.raw<VoiceEnrollmentSession | null>(null);
   let enrollmentProgress = $state.raw<EnrollmentProgressEvent | null>(null);
@@ -159,6 +161,48 @@
     refreshEnrolledIdentifiers();
   }
 
+  function downloadVoicePrints(): void {
+    if (activeEnrollment) {
+      return;
+    }
+
+    const serialized = voicePrintRegistry.serialize();
+    const blob = new Blob([JSON.stringify(serialized, null, 2)], {
+      type: "application/json",
+    });
+
+    downloadFile(blob, "voice-print-registry.json");
+  }
+
+  async function replaceVoicePrints(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+
+    input.value = "";
+
+    if (!file || activeEnrollment) {
+      return;
+    }
+
+    try {
+      const serialized = JSON.parse(await file.text());
+
+      if (disposed || activeEnrollment) {
+        return;
+      }
+
+      voicePrintRegistry.deserialize(serialized);
+      refreshEnrolledIdentifiers();
+    } catch (caughtError) {
+      if (!disposed) {
+        console.error(
+          "Failed to replace voiceprint registry from dump:",
+          caughtError,
+        );
+      }
+    }
+  }
+
   onMount(() => {
     const utteranceSubscription = voiceTracker.EVENT_UTTERANCE.subscribe(
       (event) => {
@@ -226,6 +270,36 @@
     {/if}
 
     <h3>Enrolled Voiceprints ({enrolledIdentifiers.length})</h3>
+    <div>
+      <button
+        type="button"
+        onclick={downloadVoicePrints}
+        disabled={activeEnrollment !== null || enrolledIdentifiers.length === 0}
+      >
+        Download Dump to File System
+      </button>
+      <button
+        type="button"
+        onclick={() => dumpInput?.click()}
+        disabled={activeEnrollment !== null}
+      >
+        Upload Dump from File System
+      </button>
+      <button
+        type="button"
+        onclick={clearVoicePrints}
+        disabled={activeEnrollment !== null || enrolledIdentifiers.length === 0}
+      >
+        Clear All
+      </button>
+      <input
+        bind:this={dumpInput}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onchange={replaceVoicePrints}
+      />
+    </div>
     {#if enrolledIdentifiers.length === 0}
       <p>No voiceprints enrolled yet.</p>
     {:else}
@@ -243,13 +317,6 @@
           </li>
         {/each}
       </ul>
-      <button
-        type="button"
-        onclick={clearVoicePrints}
-        disabled={activeEnrollment !== null}
-      >
-        Clear All
-      </button>
     {/if}
   </section>
 
