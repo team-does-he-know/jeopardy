@@ -50,10 +50,12 @@ export interface VoiceTracker {
 
   [Symbol.asyncDispose](): Promise<void>;
 
-  start(options: VoiceTrackerOptions): Promise<void>;
+  initialize(): Promise<void>;
 }
 
-export function makeVoiceTracker(): VoiceTracker {
+export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
+  const { moonshineArch = ModelArch.MediumStreaming, resourceLoader } = options;
+
   const EVENT_UTTERANCE = makeEvent<UtteranceEvent>();
 
   let transcriber: MicTranscriber | null = null;
@@ -81,15 +83,12 @@ export function makeVoiceTracker(): VoiceTracker {
       await _transcriber?.stop?.();
     },
 
-    async start(options) {
+    async initialize() {
       if (transcriber) {
         throw new Error(
           "bad dispatch to 'VoiceTracker.start' (tracker is already started)",
         );
       }
-
-      const { moonshineArch = ModelArch.MediumStreaming, resourceLoader } =
-        options;
 
       const nextTranscriber = new MicTranscriber()
         .modelArch(moonshineArch)

@@ -29,7 +29,7 @@
       baseURL: "/models/medium-streaming-en/quantized_26_07_30",
     });
 
-    const voiceTracker = makeVoiceTracker();
+    const voiceTracker = makeVoiceTracker({ resourceLoader });
 
     const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
       async ({ text }) => {
@@ -48,7 +48,7 @@
       },
     );
 
-    voiceTracker.start({ resourceLoader }).then(() => {});
+    voiceTracker.initialize().then(() => {});
 
     return () => {
       subscription[Symbol.dispose]();
