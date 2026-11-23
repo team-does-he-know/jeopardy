@@ -89,8 +89,6 @@ export function makeResourceLoader(
   const cache = new Map<string, Uint8Array>();
   const pending = new Map<string, Promise<Uint8Array>>();
 
-  let disposed = false;
-
   async function fetchResource(
     resource: string,
     isCurrent: () => boolean,
@@ -140,32 +138,15 @@ export function makeResourceLoader(
     EVENT_PROGRESS,
 
     [Symbol.dispose]() {
-      if (disposed) {
-        return;
-      }
-
       this.clear();
-      disposed = true;
     },
 
     clear() {
-      if (disposed) {
-        throw new Error(
-          "bad dispatch to 'ResourceLoader.clear' (loader is disposed)",
-        );
-      }
-
       pending.clear();
       cache.clear();
     },
 
     async load(resource) {
-      if (disposed) {
-        throw new Error(
-          "bad dispatch to 'ResourceLoader.load' (loader is disposed)",
-        );
-      }
-
       const cached = cache.get(resource);
 
       if (cached) {
@@ -198,12 +179,6 @@ export function makeResourceLoader(
     },
 
     unload(resource) {
-      if (disposed) {
-        throw new Error(
-          "bad dispatch to 'ResourceLoader.unload' (loader is disposed)",
-        );
-      }
-
       return pending.delete(resource) || cache.delete(resource);
     },
   };
