@@ -1,12 +1,11 @@
 <script lang="ts">
   import {
     choice,
-    makeTypeSafeClient,
     makeIntentQuery,
     noul,
   } from "@jeopardy/recognition-sdk";
 
-  const client = makeTypeSafeClient("http://localhost:1234");
+  import { typeSafeClient } from "#lib/services/type-safe-client.ts";
 
   const makeCategoryQuery = <TCategory extends string>(
     categories: Record<TCategory, string>,
@@ -93,7 +92,7 @@
     const { value } = event.target as HTMLInputElement;
     const query = getQueryForMode(activeMode, value);
 
-    ret = await client.systemOne(query);
+    ret = await typeSafeClient.systemOne(query);
   }
 </script>
 

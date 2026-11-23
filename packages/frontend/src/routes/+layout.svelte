@@ -6,6 +6,9 @@
   import type { LayoutProps } from "./$types";
 
   import favicon from "#lib/assets/favicon.svg";
+  import ResourceGate from "#lib/components/ResourceGate.svelte";
+  import VoicePrintRegistryGate from "#lib/components/VoicePrintRegistryGate.svelte";
+  import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
 
   let { children }: LayoutProps = $props();
 
@@ -53,7 +56,13 @@
 
 <div class="viewport">
   <main class="stage">
-    {@render children()}
+    <ResourceGate>
+      <VoicePrintRegistryGate>
+        <VoiceTrackerGate>
+          {@render children()}
+        </VoiceTrackerGate>
+      </VoicePrintRegistryGate>
+    </ResourceGate>
   </main>
 </div>
 

@@ -8,6 +8,11 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@moonshine-ai/moonshine-wasm": "^0.1.6"
+    "@moonshine-ai/moonshine-wasm": "^0.1.6",
+    "@sherpaw/preloader": "^0.3.0",
+    "@sherpaw/speaker-identification": "^0.3.0"
+  },
+  "devDependencies": {
+    "@types/audioworklet": "^0.0.102"
   }
 }

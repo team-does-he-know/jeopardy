@@ -26,6 +26,13 @@ const crossOriginIsolation = {
 } satisfies Plugin;
 
 export default defineConfig({
+  optimizeDeps: {
+    exclude: [
+      "@moonshine-ai/moonshine-wasm",
+      "@sherpaw/speaker-identification",
+    ],
+  },
+
   plugins: [
     sveltekit({
       compilerOptions: {
