@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
 
   import { preloadResources, resourceLoader } from "#lib/services/resources.ts";
+  import { VOICE_TRACKER_RESOURCES } from "#lib/services/voice-tracker.ts";
 
   interface Props {
     readonly children?: Snippet;
@@ -10,9 +11,29 @@
 
   let { children }: Props = $props();
 
-  const loading = preloadResources();
+  let disposed = false;
 
   let status = $state("Preloading speech and speaker models...");
+
+  function dispose(): void {
+    resourceLoader[Symbol.dispose]();
+  }
+
+  async function initialize(): Promise<void> {
+    try {
+      await preloadResources(VOICE_TRACKER_RESOURCES);
+    } catch (caughtError) {
+      console.error("Failed to load speech and speaker models:", caughtError);
+
+      throw caughtError;
+    } finally {
+      if (disposed) {
+        dispose();
+      }
+    }
+  }
+
+  const initialization = initialize();
 
   onMount(() => {
     const progressSubscription = resourceLoader.EVENT_PROGRESS.subscribe(
@@ -21,26 +42,30 @@
       },
     );
 
-    const disposeProgressSubscription = () => {
+    function disposeProgressSubscription(): void {
       progressSubscription[Symbol.dispose]();
-    };
+    }
 
-    loading.then(disposeProgressSubscription, disposeProgressSubscription);
+    initialization.then(
+      disposeProgressSubscription,
+      disposeProgressSubscription,
+    );
 
     return () => {
+      disposed = true;
+
       disposeProgressSubscription();
-      resourceLoader[Symbol.dispose]();
+      dispose();
     };
   });
 </script>
 
-{#await loading}
+{#await initialization}
   <p>{status}</p>
 {:then}
   {@render children?.()}
-{:catch caughtError}
+{:catch}
   <p role="alert">
-    <strong>Failed to load models:</strong>
-    {caughtError instanceof Error ? caughtError.message : String(caughtError)}
+    Failed to load speech and speaker models. Check the console for details.
   </p>
 {/await}
