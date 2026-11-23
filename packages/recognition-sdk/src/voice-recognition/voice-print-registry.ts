@@ -32,7 +32,7 @@ export interface SerializedVoicePrintRegistry {
   readonly voicePrints: readonly SerializedVoicePrint[];
 }
 
-export interface VoicePrintRegistryOptions {
+export interface InitializeVoicePrintRegistryOptions {
   readonly dimension: number;
 
   readonly module?: SpeakerIdentificationModule;
@@ -66,7 +66,7 @@ export interface VoicePrintRegistry {
     threshold: number,
   ): VoicePrintIdentifier | null;
 
-  initialize(options: VoicePrintRegistryOptions): Promise<void>;
+  initialize(options: InitializeVoicePrintRegistryOptions): Promise<void>;
 
   remove(identifier: VoicePrintIdentifier): boolean;
 

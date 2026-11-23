@@ -18,7 +18,7 @@ export type {
   VoicePrintEnrollCallback,
   VoicePrintIdentifier,
   VoicePrintRegistry,
-  VoicePrintRegistryOptions,
+  InitializeVoicePrintRegistryOptions,
   VoicePrintRemoveCallback,
 } from "./voice-print-registry";
 export { makeVoicePrintRegistry } from "./voice-print-registry";
