@@ -21,12 +21,15 @@
       },
     );
 
-    loading.finally(() => {
+    const disposeProgressSubscription = () => {
       progressSubscription[Symbol.dispose]();
-    });
+    };
+
+    loading.then(disposeProgressSubscription, disposeProgressSubscription);
 
     return () => {
-      progressSubscription[Symbol.dispose]();
+      disposeProgressSubscription();
+      resourceLoader[Symbol.dispose]();
     };
   });
 </script>
