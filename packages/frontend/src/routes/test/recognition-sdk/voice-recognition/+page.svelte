@@ -1,17 +1,10 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  import {
-    choice,
-    makeIntentQuery,
-    makeVoiceTracker,
-  } from "@jeopardy/recognition-sdk";
+  import { choice, makeIntentQuery } from "@jeopardy/recognition-sdk";
 
-  import {
-    MOONSHINE_RESOURCE_PREFIX,
-    resourceLoader,
-  } from "#lib/services/resources.ts";
   import { typeSafeClient } from "#lib/services/type-safe-client.ts";
+  import { voiceTracker } from "#lib/services/voice-tracker.ts";
 
   const irisQuery = makeIntentQuery(
     choice("What is the speaker saying to Iris or someone similarly named?", {
@@ -27,11 +20,6 @@
   let message = $state<string>("");
 
   onMount(() => {
-    const voiceTracker = makeVoiceTracker({
-      moonshineResourcePrefix: MOONSHINE_RESOURCE_PREFIX,
-      resourceLoader,
-    });
-
     const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
       async ({ text }) => {
         console.log({ text });
@@ -49,11 +37,8 @@
       },
     );
 
-    voiceTracker.initialize().then(() => {});
-
     return () => {
       subscription[Symbol.dispose]();
-      voiceTracker[Symbol.asyncDispose]().then(() => {});
     };
   });
 </script>
