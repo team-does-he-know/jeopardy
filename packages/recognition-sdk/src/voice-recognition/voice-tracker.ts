@@ -7,9 +7,7 @@ import {
 
 import type { Event, EventCallback } from "../util/event";
 import { makeEvent } from "../util/event";
-
-const DEFAULT_MOONSHINE_MODEL_BASE_URL =
-  "/models/medium-streaming-en/quantized_26_07_30";
+import type { ResourceLoader } from "../util/resource-loader";
 
 const MOONSHINE_STREAMING_FILES = [
   "adapter.ort",
@@ -21,15 +19,16 @@ const MOONSHINE_STREAMING_FILES = [
   "tokenizer.bin",
 ] as const;
 
-function buildMoonshineStreamingURLs(baseURL: string): Record<string, string> {
-  const normalizedBaseURL = baseURL.replace(/\/+$/, "");
-
-  return Object.fromEntries(
-    MOONSHINE_STREAMING_FILES.map((name) => [
-      name,
-      `${normalizedBaseURL}/${name}`,
-    ]),
+async function loadMoonshineStreamingFiles(
+  resourceLoader: ResourceLoader,
+): Promise<Record<string, Uint8Array>> {
+  const entries = await Promise.all(
+    MOONSHINE_STREAMING_FILES.map(
+      async (name) => [name, await resourceLoader.load(name)] as const,
+    ),
   );
+
+  return Object.fromEntries(entries);
 }
 
 export type UtteranceCallback = EventCallback<UtteranceEvent>;
@@ -43,7 +42,7 @@ export interface UtteranceEvent {
 export interface VoiceTrackerOptions {
   readonly moonshineArch?: ModelArch;
 
-  readonly moonshineModelBaseURL?: string;
+  readonly resourceLoader: ResourceLoader;
 }
 
 export interface VoiceTracker {
@@ -51,22 +50,15 @@ export interface VoiceTracker {
 
   [Symbol.asyncDispose](): Promise<void>;
 
-  start(options?: VoiceTrackerOptions): Promise<void>;
-
-  stop(): Promise<void>;
+  start(options: VoiceTrackerOptions): Promise<void>;
 }
 
 export function makeVoiceTracker(): VoiceTracker {
   const EVENT_UTTERANCE = makeEvent<UtteranceEvent>();
 
-  let isRunning = false;
   let transcriber: MicTranscriber | null = null;
 
   function handleCompletedLine(line: TranscriptLine): void {
-    if (!isRunning) {
-      return;
-    }
-
     const text = line.text.trim();
 
     if (!text) {
@@ -79,60 +71,40 @@ export function makeVoiceTracker(): VoiceTracker {
     });
   }
 
-  async function ensureModelsLoaded(
-    moonshineModelBaseURL: string,
-    moonshineArch: ModelArch,
-  ): Promise<void> {
-    if (transcriber) {
-      return;
-    }
-
-    const nextTranscriber = new MicTranscriber()
-      .modelArch(moonshineArch)
-      .onLine(handleCompletedLine);
-
-    const loadedTranscriber = await Transcriber.loadFromUrls(
-      buildMoonshineStreamingURLs(moonshineModelBaseURL),
-      { modelArch: moonshineArch },
-    );
-
-    nextTranscriber.useTranscriber(loadedTranscriber);
-    transcriber = nextTranscriber;
-  }
-
-  async function stop(): Promise<void> {
-    if (!isRunning) {
-      return;
-    }
-
-    isRunning = false;
-
-    await transcriber?.stop?.();
-  }
-
   return {
     EVENT_UTTERANCE,
-    stop,
 
     async [Symbol.asyncDispose]() {
-      await stop();
+      const _transcriber = transcriber;
       transcriber = null;
+
+      await _transcriber?.stop?.();
     },
 
-    async start(options: VoiceTrackerOptions = {}): Promise<void> {
-      if (isRunning) {
-        return;
+    async start(options) {
+      if (transcriber) {
+        throw new Error(
+          "bad dispatch to 'VoiceTracker.start' (tracker is already started)",
+        );
       }
 
-      const {
-        moonshineArch = ModelArch.MediumStreaming,
-        moonshineModelBaseURL = DEFAULT_MOONSHINE_MODEL_BASE_URL,
-      } = options;
+      const { moonshineArch = ModelArch.MediumStreaming, resourceLoader } =
+        options;
 
-      await ensureModelsLoaded(moonshineModelBaseURL, moonshineArch);
+      const nextTranscriber = new MicTranscriber()
+        .modelArch(moonshineArch)
+        .onLine(handleCompletedLine);
 
-      await transcriber?.start();
-      isRunning = true;
+      const files = await loadMoonshineStreamingFiles(resourceLoader);
+      const loadedTranscriber = await Transcriber.load({
+        files,
+        modelArch: moonshineArch,
+      });
+
+      nextTranscriber.useTranscriber(loadedTranscriber);
+      await nextTranscriber.start();
+
+      transcriber = nextTranscriber;
     },
   };
 }
