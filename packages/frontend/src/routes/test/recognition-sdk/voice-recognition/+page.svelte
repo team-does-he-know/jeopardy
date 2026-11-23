@@ -5,9 +5,13 @@
     choice,
     makeTypeSafeClient,
     makeIntentQuery,
-    makeResourceLoader,
     makeVoiceTracker,
   } from "@jeopardy/recognition-sdk";
+
+  import {
+    MOONSHINE_RESOURCE_PREFIX,
+    resourceLoader,
+  } from "#lib/services/resources.ts";
 
   const client = makeTypeSafeClient("http://localhost:1234");
 
@@ -25,11 +29,10 @@
   let message = $state<string>("");
 
   onMount(() => {
-    const resourceLoader = makeResourceLoader({
-      baseURL: "/models/medium-streaming-en/quantized_26_07_30",
+    const voiceTracker = makeVoiceTracker({
+      moonshineResourcePrefix: MOONSHINE_RESOURCE_PREFIX,
+      resourceLoader,
     });
-
-    const voiceTracker = makeVoiceTracker({ resourceLoader });
 
     const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
       async ({ text }) => {
@@ -52,9 +55,7 @@
 
     return () => {
       subscription[Symbol.dispose]();
-      voiceTracker[Symbol.asyncDispose]().then(() => {
-        resourceLoader[Symbol.dispose]();
-      });
+      voiceTracker[Symbol.asyncDispose]().then(() => {});
     };
   });
 </script>
