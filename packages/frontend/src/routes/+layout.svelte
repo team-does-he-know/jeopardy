@@ -6,6 +6,7 @@
   import type { LayoutProps } from "./$types";
 
   import favicon from "#lib/assets/favicon.svg";
+  import ResourceGate from "#lib/components/ResourceGate.svelte";
 
   let { children }: LayoutProps = $props();
 
@@ -53,7 +54,9 @@
 
 <div class="viewport">
   <main class="stage">
-    {@render children()}
+    <ResourceGate>
+      {@render children()}
+    </ResourceGate>
   </main>
 </div>
 
