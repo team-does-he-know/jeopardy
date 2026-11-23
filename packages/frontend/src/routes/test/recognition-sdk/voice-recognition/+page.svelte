@@ -5,6 +5,7 @@
     choice,
     makeTypeSafeClient,
     makeIntentQuery,
+    makeResourceLoader,
     makeVoiceTracker,
   } from "@jeopardy/recognition-sdk";
 
@@ -24,6 +25,10 @@
   let message = $state<string>("");
 
   onMount(() => {
+    const resourceLoader = makeResourceLoader({
+      baseURL: "/models/medium-streaming-en/quantized_26_07_30",
+    });
+
     const voiceTracker = makeVoiceTracker();
 
     const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
@@ -43,11 +48,13 @@
       },
     );
 
-    voiceTracker.start().then(() => {});
+    voiceTracker.start({ resourceLoader }).then(() => {});
 
     return () => {
       subscription[Symbol.dispose]();
-      voiceTracker[Symbol.asyncDispose]().then(() => {});
+      voiceTracker[Symbol.asyncDispose]().then(() => {
+        resourceLoader[Symbol.dispose]();
+      });
     };
   });
 </script>
