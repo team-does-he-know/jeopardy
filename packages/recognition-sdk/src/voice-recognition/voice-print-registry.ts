@@ -9,6 +9,18 @@ import {
 
 export type VoicePrintIdentifier = `vp_${string}`;
 
+export interface SerializedVoicePrint {
+  readonly embeddings: readonly (readonly number[])[];
+
+  readonly identifier: VoicePrintIdentifier;
+}
+
+export interface SerializedVoicePrintRegistry {
+  readonly dimension: number;
+
+  readonly voicePrints: readonly SerializedVoicePrint[];
+}
+
 export interface VoicePrintRegistryOptions {
   readonly dimension: number;
 
@@ -24,6 +36,8 @@ export interface VoicePrintRegistry {
 
   clear(): void;
 
+  deserialize(serialized: SerializedVoicePrintRegistry): void;
+
   enroll(embeddings: readonly Float32Array[]): VoicePrintIdentifier;
 
   has(identifier: VoicePrintIdentifier): boolean;
@@ -36,14 +50,143 @@ export interface VoicePrintRegistry {
   initialize(options: VoicePrintRegistryOptions): Promise<void>;
 
   remove(identifier: VoicePrintIdentifier): boolean;
+
+  serialize(): SerializedVoicePrintRegistry;
+}
+
+type VoicePrintMap = Map<VoicePrintIdentifier, readonly Float32Array[]>;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isVoicePrintIdentifier(value: unknown): value is VoicePrintIdentifier {
+  return (
+    typeof value === "string" && value.startsWith("vp_") && value.length > 3
+  );
+}
+
+function parseSerializedEmbedding(
+  embedding: unknown,
+  expectedDimension: number,
+): Float32Array {
+  if (!Array.isArray(embedding) || embedding.length !== expectedDimension) {
+    throw new Error(
+      `bad argument #0 to 'parseSerializedEmbedding' (expected an array of length ${expectedDimension})`,
+    );
+  }
+
+  if (
+    !embedding.every(
+      (value) => typeof value === "number" && Number.isFinite(value),
+    )
+  ) {
+    throw new TypeError(
+      "bad argument #0 to 'parseSerializedEmbedding' (expected only finite numbers)",
+    );
+  }
+
+  return new Float32Array(embedding);
+}
+
+function parseSerializedVoicePrint(
+  entry: unknown,
+  expectedDimension: number,
+): readonly [VoicePrintIdentifier, readonly Float32Array[]] {
+  if (!isRecord(entry)) {
+    throw new TypeError(
+      "bad argument #0 to 'parseSerializedVoicePrint' (expected a serialized voiceprint object)",
+    );
+  }
+
+  const { embeddings, identifier } = entry;
+
+  if (!isVoicePrintIdentifier(identifier)) {
+    throw new TypeError(
+      "bad argument #0 to 'parseSerializedVoicePrint' (expected 'identifier' to be a valid VoicePrintIdentifier)",
+    );
+  }
+
+  if (!Array.isArray(embeddings) || embeddings.length === 0) {
+    throw new TypeError(
+      "bad argument #0 to 'parseSerializedVoicePrint' (expected 'embeddings' to be a non-empty array)",
+    );
+  }
+
+  const parsedEmbeddings = embeddings.map((embedding) =>
+    parseSerializedEmbedding(embedding, expectedDimension),
+  );
+
+  return [identifier, parsedEmbeddings];
+}
+
+function parseSerializedVoicePrintRegistry(
+  serialized: unknown,
+  expectedDimension: number,
+): VoicePrintMap {
+  if (!isRecord(serialized)) {
+    throw new TypeError(
+      "bad argument #0 to 'parseSerializedVoicePrintRegistry' (expected a serialized registry object)",
+    );
+  }
+
+  const { dimension, voicePrints } = serialized;
+
+  if (dimension !== expectedDimension) {
+    throw new Error(
+      `bad argument #0 to 'parseSerializedVoicePrintRegistry' (expected dimension ${expectedDimension}, received ${String(dimension)})`,
+    );
+  }
+
+  if (!Array.isArray(voicePrints)) {
+    throw new TypeError(
+      "bad argument #0 to 'parseSerializedVoicePrintRegistry' (expected 'voicePrints' to be an array)",
+    );
+  }
+
+  const parsedVoicePrints: VoicePrintMap = new Map();
+
+  for (const entry of voicePrints) {
+    const [identifier, embeddings] = parseSerializedVoicePrint(
+      entry,
+      expectedDimension,
+    );
+
+    if (parsedVoicePrints.has(identifier)) {
+      throw new Error(
+        `bad argument #0 to 'parseSerializedVoicePrintRegistry' (duplicate identifier '${identifier}')`,
+      );
+    }
+
+    parsedVoicePrints.set(identifier, embeddings);
+  }
+
+  return parsedVoicePrints;
 }
 
 export function makeVoicePrintRegistry(): VoicePrintRegistry {
+  const voicePrints: VoicePrintMap = new Map();
+
   let database: InMemoryDB | null = null;
+
+  function loadVoicePrints(
+    targetDatabase: InMemoryDB,
+    entries: VoicePrintMap,
+  ): void {
+    for (const [identifier, embeddings] of entries) {
+      if (!targetDatabase.enroll(identifier, embeddings)) {
+        throw new Error(
+          `bad dispatch to 'loadVoicePrints' (failed to enroll voiceprint '${identifier}')`,
+        );
+      }
+
+      voicePrints.set(identifier, embeddings);
+    }
+  }
 
   return {
     get identifiers() {
-      return database ? (database.speakers as VoicePrintIdentifier[]) : [];
+      return Array.from(voicePrints.keys());
     },
 
     get isInitialized() {
@@ -51,6 +194,8 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
     },
 
     [Symbol.dispose]() {
+      voicePrints.clear();
+
       database?.dispose();
       database = null;
     },
@@ -62,8 +207,36 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
         );
       }
 
-      for (const speaker of database.speakers) {
-        database.remove(speaker);
+      for (const identifier of voicePrints.keys()) {
+        database.remove(identifier);
+      }
+
+      voicePrints.clear();
+    },
+
+    deserialize(serialized) {
+      if (!database) {
+        throw new Error(
+          "bad dispatch to 'VoicePrintRegistry.deserialize' (registry is not initialized)",
+        );
+      }
+
+      const nextVoicePrints = parseSerializedVoicePrintRegistry(
+        serialized,
+        database.dimension,
+      );
+
+      const previousVoicePrints: VoicePrintMap = new Map(voicePrints);
+
+      this.clear();
+
+      try {
+        loadVoicePrints(database, nextVoicePrints);
+      } catch (error) {
+        this.clear();
+        loadVoicePrints(database, previousVoicePrints);
+
+        throw error;
       }
     },
 
@@ -75,13 +248,17 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
       }
 
       const identifier: VoicePrintIdentifier = `vp_${crypto.randomUUID()}`;
+      const clonedEmbeddings = embeddings.map(
+        (embedding) => new Float32Array(embedding),
+      );
 
-      if (!database.enroll(identifier, embeddings)) {
+      if (!database.enroll(identifier, clonedEmbeddings)) {
         throw new Error(
           "bad dispatch to 'VoicePrintRegistry.enroll' (failed to enroll voiceprint)",
         );
       }
 
+      voicePrints.set(identifier, clonedEmbeddings);
       return identifier;
     },
 
@@ -92,7 +269,7 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
         );
       }
 
-      return database.contains(identifier);
+      return voicePrints.has(identifier);
     },
 
     identify(embedding, threshold) {
@@ -127,7 +304,29 @@ export function makeVoicePrintRegistry(): VoicePrintRegistry {
         );
       }
 
-      return database.remove(identifier);
+      const removed = database.remove(identifier);
+
+      if (removed) {
+        voicePrints.delete(identifier);
+      }
+
+      return removed;
+    },
+
+    serialize() {
+      if (!database) {
+        throw new Error(
+          "bad dispatch to 'VoicePrintRegistry.serialize' (registry is not initialized)",
+        );
+      }
+
+      return {
+        dimension: database.dimension,
+        voicePrints: Array.from(voicePrints, ([identifier, embeddings]) => ({
+          identifier,
+          embeddings: embeddings.map((embedding) => Array.from(embedding)),
+        })),
+      };
     },
   };
 }

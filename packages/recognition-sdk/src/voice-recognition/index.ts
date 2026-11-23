@@ -11,6 +11,8 @@ export type {
 } from "./voice-enrollment-session";
 
 export type {
+  SerializedVoicePrint,
+  SerializedVoicePrintRegistry,
   VoicePrintIdentifier,
   VoicePrintRegistry,
   VoicePrintRegistryOptions,
