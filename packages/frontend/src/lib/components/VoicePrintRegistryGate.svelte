@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
 
   import {
+    loadVoicePrintRegistry,
     voicePrintRegistry,
     voicePrintRegistryOptions,
   } from "#lib/services/voice-print-registry.ts";
@@ -22,6 +23,10 @@
   async function initialize(): Promise<void> {
     try {
       await voicePrintRegistry.initialize(voicePrintRegistryOptions);
+
+      if (!disposed) {
+        loadVoicePrintRegistry();
+      }
     } catch (caughtError) {
       console.error("Failed to initialize voiceprint registry:", caughtError);
 
