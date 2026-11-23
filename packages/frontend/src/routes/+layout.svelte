@@ -7,6 +7,7 @@
 
   import favicon from "#lib/assets/favicon.svg";
   import ResourceGate from "#lib/components/ResourceGate.svelte";
+  import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
 
   let { children }: LayoutProps = $props();
 
@@ -55,7 +56,9 @@
 <div class="viewport">
   <main class="stage">
     <ResourceGate>
-      {@render children()}
+      <VoiceTrackerGate>
+        {@render children()}
+      </VoiceTrackerGate>
     </ResourceGate>
   </main>
 </div>
