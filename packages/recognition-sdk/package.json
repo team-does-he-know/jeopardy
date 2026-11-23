@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@moonshine-ai/moonshine-wasm": "^0.1.6",
+    "@sherpaw/preloader": "^0.3.0",
     "@sherpaw/speaker-identification": "^0.3.0"
   }
 }
