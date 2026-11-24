@@ -7,6 +7,7 @@
 
   import favicon from "#lib/assets/favicon.svg";
 
+  import JeopardyEngineGate from "#lib/components/JeopardyEngineGate.svelte";
   import ResourceGate from "#lib/components/ResourceGate.svelte";
   import VoicePrintRegistryGate from "#lib/components/VoicePrintRegistryGate.svelte";
   import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
@@ -60,7 +61,9 @@
     <ResourceGate>
       <VoicePrintRegistryGate>
         <VoiceTrackerGate>
-          {@render children()}
+          <JeopardyEngineGate>
+            {@render children()}
+          </JeopardyEngineGate>
         </VoiceTrackerGate>
       </VoicePrintRegistryGate>
     </ResourceGate>
