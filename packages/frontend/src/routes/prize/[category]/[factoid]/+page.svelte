@@ -4,11 +4,12 @@
   import { onMount } from "svelte";
 
   import { goto } from "$app/navigation";
-  import { page } from "$app/state";
 
-  import { fitText } from "#lib/fitText.ts";
+  import { fitText } from "#lib/actions/fit-text.ts";
+
+  import { activeClue } from "#lib/game/clue.svelte.ts";
   import { PRIZE_INTERLUDE_MS } from "#lib/game/config.ts";
-  import { game, guard, paths, revealClue } from "#lib/game/state.svelte.ts";
+  import { paths } from "#lib/game/paths.ts";
 
   import { money } from "#lib/util/format.ts";
 
@@ -16,7 +17,7 @@
 
   const category = $derived(Number(params.category));
   const factoid = $derived(Number(params.factoid));
-  const clue = $derived(game.state?.rounds[0]?.categories[category]?.clues[factoid] ?? null);
+  const clue = $derived(activeClue.current);
 
   let advanced = false;
 
@@ -24,23 +25,28 @@
   function next() {
     if (advanced) return;
     advanced = true;
-    revealClue();
-    goto(paths.answer({ category, factoid }));
+    activeClue.openBuzzers();
+    goto(paths.answer(category, factoid));
   }
 
   onMount(() => {
-    if (!guard(page.url.pathname)) return;
     const timer = setTimeout(next, PRIZE_INTERLUDE_MS);
     return () => clearTimeout(timer);
   });
 </script>
 
-<svelte:window onkeydown={(e) => (e.key === ' ' || e.key === 'Enter') && next()} />
+<svelte:window
+  onkeydown={(e) => (e.key === " " || e.key === "Enter") && next()}
+/>
 
 <!-- Prize Interlude Screen: an affordance telling the player what's at stake. -->
 <button class="screen" onclick={next} aria-label="Continue">
   {#if clue}
-    <span class="prize shadowed" use:fitText={{ text: clue.value, maxRatio: 0.6 }}>{money(clue.value)}</span>
+    <span class="prize shadowed">
+      <span use:fitText={{ max: 38, min: 8, step: 0.5, unit: "cqh" }}>
+        {money(clue.value)}
+      </span>
+    </span>
   {/if}
 </button>
 

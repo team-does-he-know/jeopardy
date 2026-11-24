@@ -3,28 +3,19 @@
 
   import { onMount, tick } from "svelte";
   import { goto } from "$app/navigation";
-  import { page } from "$app/state";
 
-  import { fitText } from "#lib/fitText.ts";
+  import { fitText } from "#lib/actions/fit-text.ts";
+
   import {
     ANSWER_TIME_MS,
     BUZZ_KEYS,
     BUZZ_WINDOW_MS,
   } from "#lib/game/config.ts";
-  import { PLAYER_IDS } from "#lib/game/session.ts";
-  import {
-    answerTimedOut,
-    buzz,
-    buzzWindowClosed,
-    canBuzz,
-    game,
-    guard,
-    paths,
-    playerName,
-    players,
-    revealClue,
-    submitAnswer,
-  } from "#lib/game/state.svelte.ts";
+  import { paths } from "#lib/game/paths.ts";
+  import { activeClue } from "#lib/game/clue.svelte.ts";
+  import { gameSession } from "#lib/game/session.ts";
+
+  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import { money } from "#lib/util/format.ts";
 
@@ -34,13 +25,12 @@
 
   const category = $derived(Number(params.category));
   const factoid = $derived(Number(params.factoid));
-  const clue = $derived(
-    game.state?.rounds[0]?.categories[category]?.clues[factoid] ?? null,
-  );
-  const phase = $derived(game.state?.phase ?? null);
-  const active = $derived(game.state?.activeClue ?? null);
+  const clue = $derived(activeClue.current);
+  const phase = $derived(jeopardyEngine.state?.phase ?? null);
+  const active = $derived(jeopardyEngine.state?.activeClue ?? null);
   const answeringId = $derived(active?.answeringPlayerId ?? null);
-  const feedback = $derived(game.lastJudgment);
+  const feedback = $derived(activeClue.attempts.at(-1) ?? null);
+  const currentPlayers = $derived(jeopardyEngine.state?.players ?? []);
 
   let ready = $state(false);
   let leaving = false;
@@ -48,34 +38,33 @@
   let input = $state<HTMLInputElement | null>(null);
 
   onMount(() => {
-    if (!guard(page.url.pathname)) return;
-    revealClue(); // opens the buzzers (no-op after a refresh)
+    activeClue.openBuzzers(); // opens the buzzers (no-op if already open)
     ready = true;
   });
 
   // Timers: a buzz window while buzzers are open, an answer clock once someone buzzes.
   $effect(() => {
-    if (!ready || game.judging) return;
+    if (!ready || activeClue.judging) return;
     if (phase === "buzzersOpen") {
-      const t = setTimeout(buzzWindowClosed, BUZZ_WINDOW_MS);
+      const t = setTimeout(activeClue.timeExpired, BUZZ_WINDOW_MS);
       return () => clearTimeout(t);
     }
     if (phase === "answering") {
-      const t = setTimeout(answerTimedOut, ANSWER_TIME_MS);
+      const t = setTimeout(activeClue.timeExpired, ANSWER_TIME_MS);
       return () => clearTimeout(t);
     }
   });
 
   // Clue finished (someone was right, both were wrong, or time ran out) -> Question screen.
   $effect(() => {
-    if (!ready || leaving || !game.pending) return;
+    if (!ready || leaving || !activeClue.current) return;
     if (
       phase !== "buzzersOpen" &&
       phase !== "answering" &&
       phase !== "reading"
     ) {
       leaving = true;
-      goto(paths.question({ category, factoid }));
+      goto(paths.question(category, factoid));
     }
   });
 
@@ -93,23 +82,23 @@
       e.key.toLowerCase() as (typeof BUZZ_KEYS)[number],
     );
     if (i < 0) return;
-    const id = PLAYER_IDS[i];
-    if (id && canBuzz(id)) {
+    const id = currentPlayers[i]?.id;
+    if (id && activeClue.canBuzz(id)) {
       e.preventDefault(); // don't type the buzz key into the answer box
-      buzz(id);
+      activeClue.buzz(id);
     }
   }
 
   async function submit(e: SubmitEvent) {
     e.preventDefault();
-    if (!answeringId || !response.trim() || game.judging) return;
-    await submitAnswer(answeringId, response.trim());
+    if (!answeringId || !response.trim() || activeClue.judging) return;
+    await activeClue.submitAnswer(answeringId, response.trim());
   }
 
   function statusFor(id: string): string {
     if (answeringId === id) return "Answering…";
     if (active?.attemptedBy.includes(id)) return "Already tried";
-    const i = PLAYER_IDS.indexOf(id as (typeof PLAYER_IDS)[number]);
+    const i = currentPlayers.findIndex((player) => player.id === id);
     return phase === "buzzersOpen"
       ? `Buzz: ${BUZZ_KEYS[i]?.toUpperCase()}`
       : "";
@@ -121,11 +110,10 @@
 <!-- Answer Display Screen -->
 <section class="screen">
   {#if clue}
-    <div
-      class="clue shadowed"
-      use:fitText={{ text: clue.clue, maxRatio: 0.15 }}
-    >
-      {clue.clue}
+    <div class="clue shadowed">
+      <span use:fitText={{ max: 9, min: 3, step: 0.5, unit: "cqh" }}>
+        {clue.clue}
+      </span>
     </div>
   {/if}
 
@@ -133,27 +121,30 @@
     {#if answeringId}
       <form class="answer" onsubmit={submit}>
         <label for="response" class="who shadowed"
-          >{playerName(answeringId)}, your response:</label
+          >{gameSession.getPlayer(answeringId)?.name ?? ""}, your response:</label
         >
         <div class="row">
           <input
             id="response"
             bind:this={input}
             bind:value={response}
-            disabled={game.judging}
+            disabled={activeClue.judging}
             autocomplete="off"
             spellcheck="false"
             placeholder="What is …?"
           />
-          <button type="submit" disabled={game.judging || !response.trim()}>
-            {game.judging ? "Judging…" : "Answer"}
+          <button
+            type="submit"
+            disabled={activeClue.judging || !response.trim()}
+          >
+            {activeClue.judging ? "Judging…" : "Answer"}
           </button>
         </div>
         {#key answeringId}
           <div
             class="clock"
             style="animation-duration: {ANSWER_TIME_MS}ms"
-            class:paused={game.judging}
+            class:paused={activeClue.judging}
           ></div>
         {/key}
       </form>
@@ -161,7 +152,7 @@
       <div class="open">
         {#if feedback && !feedback.correct}
           <p class="feedback wrong shadowed">
-            ✗ {playerName(feedback.playerId)}: {feedback.response
+            ✗ {gameSession.getPlayer(feedback.playerId)?.name ?? ""}: {feedback.response
               ? `“${feedback.response}”`
               : "out of time"}
             {#if feedback.notAQuestion}<small>(phrase it as a question!)</small
@@ -183,7 +174,7 @@
   </div>
 
   <div class="podiums">
-    {#each players() as p, i (p.id)}
+    {#each currentPlayers as p, i (p.id)}
       {@const tried = !!active?.attemptedBy.includes(p.id)}
       <div class="slot">
         <PlayerPodium
@@ -195,8 +186,8 @@
         />
         <button
           class="buzz"
-          disabled={!canBuzz(p.id)}
-          onclick={() => buzz(p.id)}
+          disabled={!activeClue.canBuzz(p.id)}
+          onclick={() => activeClue.buzz(p.id)}
           aria-label="Buzz in for {p.name} (key {BUZZ_KEYS[i]?.toUpperCase()})"
         >
           BUZZ
