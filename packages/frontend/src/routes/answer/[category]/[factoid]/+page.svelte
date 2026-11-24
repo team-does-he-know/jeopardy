@@ -1,12 +1,16 @@
 <script lang="ts">
+  import type { PageProps } from "./$types";
+
   import { onMount, tick } from "svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import PlayerPodium from "#lib/components/PlayerPodium.svelte";
+
   import { fitText } from "#lib/fitText.ts";
-  import { money } from "#lib/util/format.ts";
-  import { PLAYER_IDS } from "#lib/flow.ts";
-  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/game/config.ts";
+  import {
+    ANSWER_TIME_MS,
+    BUZZ_KEYS,
+    BUZZ_WINDOW_MS,
+  } from "#lib/game/config.ts";
   import {
     answerTimedOut,
     buzz,
@@ -19,8 +23,11 @@
     players,
     revealClue,
     submitAnswer,
-  } from "#lib/game.svelte.ts";
-  import type { PageProps } from "./$types";
+  } from "#lib/game/state.svelte.ts";
+
+  import { money } from "#lib/util/format.ts";
+
+  import PlayerPodium from "#lib/components/PlayerPodium.svelte";
 
   let { params }: PageProps = $props();
 

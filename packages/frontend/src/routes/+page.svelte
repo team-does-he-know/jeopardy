@@ -2,7 +2,7 @@
   import { goto } from "$app/navigation";
 
   import { DEFAULT_PLAYER_NAMES } from "#lib/game/config.ts";
-  import { newGame, paths } from "#lib/game.svelte.ts";
+  import { newGame, paths } from "#lib/game/state.svelte.ts";
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";

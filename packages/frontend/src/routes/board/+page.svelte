@@ -4,7 +4,6 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
 
-  import { money } from "#lib/util/format.ts";
   import {
     game,
     guard,
@@ -14,7 +13,9 @@
     isGameOver,
     winners,
     quitGame,
-  } from "#lib/game.svelte.ts";
+  } from "#lib/game/state.svelte.ts";
+
+  import { money } from "#lib/util/format.ts";
 
   import CategoryColumn from "#lib/components/CategoryColumn.svelte";
   import CategoryGrid from "#lib/components/CategoryGrid.svelte";

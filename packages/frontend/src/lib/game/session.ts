@@ -11,7 +11,7 @@
  * wrong, or nobody buzzes in time.
  */
 import { JeopardyEngine, type Clue, type GameState, type Phase } from '@jeopardy/game-engine';
-import { pickRandomBoard, type FactoidFile } from './data.ts';
+import { pickRandomBoard, type FactoidFile } from '#lib/game/factoids.ts';
 
 export const PLAYER_IDS = ['p1', 'p2'] as const;
 export type PlayerId = (typeof PLAYER_IDS)[number];
