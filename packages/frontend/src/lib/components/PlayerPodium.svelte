@@ -3,7 +3,10 @@
 
   import { fitText } from "#lib/actions/fit-text.ts";
 
-  import { game, isGameOver } from "#lib/game/state.svelte.ts";
+  import { activeClue } from "#lib/game/clue.svelte.ts";
+  import { gameSession } from "#lib/game/session.ts";
+
+  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import { money } from "#lib/util/format.ts";
 
@@ -26,13 +29,13 @@
   let { player }: Props = $props();
 
   const attempt = $derived(
-    game.attempts.find((entry) => entry.playerId === player.id) ?? null,
+    activeClue.attempts.find((entry) => entry.playerId === player.id) ?? null,
   );
 
   const state = $derived.by<PodiumState>(() => {
-    const controlPlayerId = game.state?.controlPlayerId;
+    const controlPlayerId = jeopardyEngine.state?.controlPlayerId;
 
-    if (isGameOver() || !controlPlayerId) {
+    if (gameSession.isGameOver() || !controlPlayerId) {
       return PodiumState.STATE_NEUTRAL;
     }
 
