@@ -15,16 +15,16 @@
 
   const titleScreenIntentQuery = makeIntentQuery(
     choice(
-      "What is the speaker expressing about participating? Ignore speech-to-text typos, capitalization, or stray articles before names.",
+      "What is the speaker expressing about participating? Ignore STT typos, capitalization, or stray articles.",
       {
         wantsToJoin:
-          "The speaker BOTH introduces themselves in first person (such as 'I'm ...', 'my name is ...', 'this is ...', 'call me ...') AND expresses wanting or being ready to participate (such as asking to play or join, 'count me in', 'I'm in', or similar expressions).",
+          "Introduces themselves by name AND explicitly asks to join/play (ex. 'I'm in', 'count me in'). Both are required.",
         wantsToLeave:
-          "The speaker states they no longer want to participate, want to sit out, or ask to be removed (such as opting out, backing out, 'count me out', or asking to be taken out).",
+          "Explicitly asks to leave, sit out, or be removed (ex. 'I'm out', 'count me out').",
       },
     ),
     noul(
-      "Is the speaker saying casual chatter, unrelated speech, a third-person remark, etc.",
+      "Casual chatter, an intro without asking to play, asking to play without giving a name, a third-person remark, or unrelated speech.",
     ),
   );
 
