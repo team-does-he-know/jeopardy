@@ -6,6 +6,11 @@ import { pickRandomBoard } from "./board.ts";
 import { activeClue } from "./clue.svelte.ts";
 
 export const gameSession = {
+  get isGameOver(): boolean {
+    return (
+      jeopardyEngine.state?.phase === "gameOver" && activeClue.current === null
+    );
+  },
   end(): void {
     jeopardyEngine.dispose();
     activeClue.finish();
@@ -28,12 +33,6 @@ export const gameSession = {
     }
 
     return jeopardyEngine.instance.getStandings();
-  },
-
-  isGameOver(): boolean {
-    return (
-      jeopardyEngine.state?.phase === "gameOver" && activeClue.current === null
-    );
   },
 
   start(players: readonly Readonly<PlayerInput>[]): void {
