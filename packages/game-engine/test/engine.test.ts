@@ -218,3 +218,25 @@ test("simulated games always finish", () => {
     assert.equal(r.engine.phase, "gameOver");
   }
 });
+
+test("onAny receives all events and works on restored engines", () => {
+  const engine = new JeopardyEngine(tiny, players);
+  const seen: string[] = [];
+  const off = engine.onAny((event) => seen.push(event));
+
+  engine.selectClueAt("a", 0, 0);
+  assert.ok(seen.includes("clueSelected"));
+  assert.ok(seen.includes("phaseChanged"));
+
+  const countBeforeOff = seen.length;
+  off();
+  engine.openBuzzers();
+  assert.equal(seen.length, countBeforeOff);
+
+  const restored = JeopardyEngine.fromState(engine.getState());
+  const restoredSeen: string[] = [];
+  restored.onAny((event) => restoredSeen.push(event));
+  restored.buzz("b");
+  assert.ok(restoredSeen.includes("buzzedIn"));
+  assert.ok(restoredSeen.includes("phaseChanged"));
+});
