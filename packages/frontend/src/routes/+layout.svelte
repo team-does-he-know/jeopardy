@@ -1,11 +1,12 @@
 <script lang="ts">
   import "../app.css";
 
-  import { onNavigate } from "$app/navigation";
-
   import type { LayoutProps } from "./$types";
 
+  import { onNavigate } from "$app/navigation";
+
   import favicon from "#lib/assets/favicon.svg";
+
   import ResourceGate from "#lib/components/ResourceGate.svelte";
   import VoicePrintRegistryGate from "#lib/components/VoicePrintRegistryGate.svelte";
   import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
