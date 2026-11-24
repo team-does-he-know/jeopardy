@@ -7,9 +7,6 @@ export const BUZZ_KEYS = ['a', 'l'] as const;
 /** How long players have to buzz in once the clue is shown (ms). */
 export const BUZZ_WINDOW_MS = 10000;
 
-/** Default names on the start screen. */
-export const DEFAULT_PLAYER_NAMES = ['Player 1', 'Player 2'] as const;
-
 /** How long the Prize Interlude Screen shows before the clue appears (ms). */
 export const PRIZE_INTERLUDE_MS = 2000;
 
