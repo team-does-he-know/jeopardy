@@ -67,20 +67,20 @@ export function simulateGame(
         const cats = [...new Set(options.map((c) => c.categoryIndex))];
         const cat = cats[Math.floor(rng() * cats.length)]!;
         const pick = options.filter((c) => c.categoryIndex === cat).sort((a, b) => a.rowIndex - b.rowIndex)[0]!;
-        const clue = engine.selectClue(engine.controlPlayerId, pick.id);
-        log.push(`${name(engine.controlPlayerId)}: "${engine.currentRound!.categories[cat]!.title}" for ${clue.value}`);
+        const clue = engine.selectClue(engine.controlPlayerId!, pick.id);
+        log.push(`${name(engine.controlPlayerId!)}: "${engine.currentRound!.categories[cat]!.title}" for ${clue.value}`);
         knows = new Map(bots.map((b) => [b.id, rng() < b.knowledge]));
         break;
       }
       case "dailyDoubleWager": {
-        const id = engine.controlPlayerId;
+        const id = engine.controlPlayerId!;
         const { min, max } = engine.getDailyDoubleLimits(id);
         const fraction = knows.get(id) ? 0.6 : 0.3;
         engine.placeDailyDoubleWager(id, clamp(Math.round((max * fraction) / 100) * 100, min, max));
         break;
       }
       case "dailyDoubleAnswer":
-        engine.ruleAnswer(knows.get(engine.controlPlayerId)!);
+        engine.ruleAnswer(knows.get(engine.controlPlayerId!)!);
         break;
       case "reading":
         engine.openBuzzers();
