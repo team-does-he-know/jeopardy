@@ -16,19 +16,19 @@ function formatClueParams(
 export const paths = {
   answer: (categoryIndex: number, rowIndex: number) =>
     resolve(
-      "/answer/[category]/[factoid]",
+      "/(app)/(game)/answer/[category]/[factoid]",
       formatClueParams(categoryIndex, rowIndex),
     ),
-  board: () => resolve("/board"),
+  board: () => resolve("/(app)/(game)/board"),
   prize: (categoryIndex: number, rowIndex: number) =>
     resolve(
-      "/prize/[category]/[factoid]",
+      "/(app)/(game)/prize/[category]/[factoid]",
       formatClueParams(categoryIndex, rowIndex),
     ),
   question: (categoryIndex: number, rowIndex: number) =>
     resolve(
-      "/question/[category]/[factoid]",
+      "/(app)/(game)/question/[category]/[factoid]",
       formatClueParams(categoryIndex, rowIndex),
     ),
-  start: () => resolve("/"),
+  start: () => resolve("/(app)"),
 } as const;

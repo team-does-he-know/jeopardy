@@ -7,15 +7,12 @@
 
   import favicon from "#lib/assets/favicon.svg";
 
-  import JeopardyEngineGate from "#lib/components/JeopardyEngineGate.svelte";
-  import ResourceGate from "#lib/components/ResourceGate.svelte";
-  import VoicePrintRegistryGate from "#lib/components/VoicePrintRegistryGate.svelte";
-  import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
-
   let { children }: LayoutProps = $props();
 
   function routeName(id: string): string {
-    return id === "/" ? "root" : id.slice(1).replaceAll("/", "-");
+    const stripped = id.replace(/\/\([^)]+\)/g, "") || "/";
+
+    return stripped === "/" ? "root" : stripped.slice(1).replaceAll("/", "-");
   }
 
   onNavigate((navigation) => {
@@ -58,15 +55,7 @@
 
 <div class="viewport">
   <main class="stage">
-    <ResourceGate>
-      <VoicePrintRegistryGate>
-        <VoiceTrackerGate>
-          <JeopardyEngineGate>
-            {@render children()}
-          </JeopardyEngineGate>
-        </VoiceTrackerGate>
-      </VoicePrintRegistryGate>
-    </ResourceGate>
+    {@render children()}
   </main>
 </div>
 
