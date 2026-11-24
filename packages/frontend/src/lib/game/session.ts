@@ -17,6 +17,19 @@ export const gameSession = {
       jeopardyEngine.state !== null && jeopardyEngine.state.phase !== "lobby"
     );
   },
+
+  addPlayer(player: Readonly<PlayerInput>): Readonly<Player> {
+    const engine = jeopardyEngine.instance;
+
+    if (!engine) {
+      throw new Error(
+        "bad dispatch to 'gameSession.addPlayer' (session is not initialized)",
+      );
+    }
+
+    return engine.addPlayer(player);
+  },
+
   end(): void {
     jeopardyEngine.dispose();
     activeClue.finish();
@@ -41,8 +54,32 @@ export const gameSession = {
     return jeopardyEngine.instance.getStandings();
   },
 
-  start(players: readonly Readonly<PlayerInput>[]): void {
-    jeopardyEngine.initialize(pickRandomBoard(), players);
+  removePlayer(playerId: string): void {
+    const engine = jeopardyEngine.instance;
+
+    if (!engine) {
+      throw new Error(
+        "bad dispatch to 'gameSession.removePlayer' (session is not initialized)",
+      );
+    }
+
+    engine.removePlayer(playerId);
+  },
+
+  reset(): void {
+    jeopardyEngine.initialize(pickRandomBoard());
     activeClue.finish();
+  },
+
+  start(firstControlPlayerId?: string): void {
+    const engine = jeopardyEngine.instance;
+
+    if (!engine) {
+      throw new Error(
+        "bad dispatch to 'gameSession.start' (session is not initialized)",
+      );
+    }
+
+    engine.start(firstControlPlayerId);
   },
 } as const;
