@@ -8,7 +8,7 @@
     VoicePrintIdentifier,
   } from "@jeopardy/recognition-sdk";
 
-  import { makeRandomNumberGenerator } from "#lib/random.ts";
+  import { makeRandomNumberGenerator } from "#lib/util/random.ts";
   import { voicePrintRegistry } from "#lib/services/voice-print-registry.ts";
   import { voiceTracker } from "#lib/services/voice-tracker.ts";
   import { downloadFile } from "#lib/util/download.ts";
