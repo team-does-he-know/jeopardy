@@ -3,7 +3,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { fitText } from '#lib/fitText.ts';
-  import { money } from '#lib/format.ts';
+  import { money } from '#lib/util/format.ts';
   import { PRIZE_INTERLUDE_MS } from '#lib/game/config.ts';
   import { game, guard, paths, revealClue } from '#lib/game.svelte.ts';
   import type { PageProps } from './$types';

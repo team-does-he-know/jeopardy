@@ -4,7 +4,7 @@
   import { page } from "$app/state";
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
   import { fitText } from "#lib/fitText.ts";
-  import { money } from "#lib/format.ts";
+  import { money } from "#lib/util/format.ts";
   import { PLAYER_IDS } from "#lib/flow.ts";
   import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/game/config.ts";
   import {

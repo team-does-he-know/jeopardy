@@ -4,7 +4,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
 
-  import { money } from "#lib/format.ts";
+  import { money } from "#lib/util/format.ts";
   import {
     game,
     guard,

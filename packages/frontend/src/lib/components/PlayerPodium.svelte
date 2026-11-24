@@ -2,8 +2,8 @@
   import type { Player } from "@jeopardy/game-engine";
 
   import { fitText } from "#lib/actions/fit-text.ts";
-  import { money } from "#lib/format.ts";
-  import { game, isGameOver } from "#lib/game.svelte.ts";
+
+  import { money } from "#lib/util/format.ts";
 
   import PlayerPodiumPointer from "#lib/components/PlayerPodiumPointer.svelte";
 
