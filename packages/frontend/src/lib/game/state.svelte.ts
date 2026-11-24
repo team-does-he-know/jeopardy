@@ -8,7 +8,6 @@
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import type { GameState, Player } from '@jeopardy/game-engine';
-import boards from '#lib/game/boards.json';
 import { GameSession, type Attempt, type CluePos } from '#lib/game/session.ts';
 import { judgeResponse, type Judgment } from '#lib/game/judge.ts';
 import { USE_MODEL_JUDGE } from '#lib/game/config.ts';
@@ -128,7 +127,7 @@ export function canBuzz(playerId: string): boolean {
 
 /** Start screen: pick a random board config from the bundled JSON. */
 export function newGame(names: readonly string[]): void {
-  session = GameSession.start(boards, { names });
+  session = GameSession.start({ names });
   loaded = true;
   game.lastJudgment = null;
   sync();

@@ -1,97 +1,81 @@
-/**
- * Factoid JSON format and random board selection.
- *
- * The JSON (#lib/game/boards.json) can take any of these shapes:
- *
- *   1. A pool of categories — a random board is assembled from it:
- *        { "categories": [ { "title": "...", "factoids": [ ... ] }, ... ] }
- *   2. Ready-made board configs — one is picked at random:
- *        { "boards": [ { "categories": [ ... ] }, ... ] }
- *   3. A bare array of categories (same as 1).
- *
- * A factoid uses Jeopardy! wording: `answer` is the clue shown on the Answer
- * Display Screen, `question` is the pre-formatted response shown on the
- * Question Display Screen ("Who is Gunpei Yokoi?").
- */
-import type { GameData } from '@jeopardy/game-engine';
-import { pickElement, shuffleElements } from '#lib/util/random.ts';
+import type {
+  CategoryInput,
+  ClueInput,
+  GameData,
+} from "@jeopardy/game-engine";
+
+import boards from "#lib/game/boards.json";
+import { shuffleElements } from "#lib/util/random.ts";
 
 export interface Factoid {
-  answer: string;
-  question: string;
-  id?: string;
-  /** e.g. the Wikipedia article it came from */
-  source?: string;
-  /** Optional fixed prize value; otherwise the row value is used. */
-  value?: number;
+  readonly answer: string;
+
+  readonly question: string;
+
+  readonly source?: string;
 }
 
 export interface FactoidCategory {
-  title: string;
-  factoids: Factoid[];
-}
+  readonly factoids: readonly Factoid[];
 
-export interface BoardConfig {
-  categories: FactoidCategory[];
+  readonly title: string;
 }
-
-export type FactoidFile =
-  | { categories?: FactoidCategory[]; boards?: BoardConfig[] }
-  | FactoidCategory[];
 
 export const BOARD_COLUMNS = 6;
+
 export const BOARD_ROWS = 5;
-export const ROW_VALUES = [200, 400, 600, 800, 1000];
 
-function isValidFactoid(f: Factoid | null | undefined): f is Factoid {
-  return !!f && typeof f.answer === 'string' && !!f.answer.trim() &&
-    typeof f.question === 'string' && !!f.question.trim();
-}
+export const ROW_VALUES = [200, 400, 600, 800, 1000] as const;
 
-/** Picks a random board from the JSON and converts it to engine GameData. */
-export function pickRandomBoard(file: FactoidFile): GameData {
-  const boards = Array.isArray(file) ? undefined : file.boards;
-  const pool = Array.isArray(file) ? file : (file.categories ?? []);
+function toClueInput(factoid: Factoid): ClueInput {
+  const clue: ClueInput = {
+    clue: factoid.answer,
+    response: factoid.question,
+  };
 
-  let categories: FactoidCategory[];
-  if (boards && boards.length > 0) {
-    categories = pickElement(boards).categories;
-  } else {
-    const eligible = pool.filter(
-      (c) => c?.title?.trim() && (c.factoids ?? []).filter(isValidFactoid).length >= BOARD_ROWS,
-    );
-    if (eligible.length < BOARD_COLUMNS) {
-      throw new Error(
-        `Need at least ${BOARD_COLUMNS} categories with ${BOARD_ROWS}+ factoids each; found ${eligible.length}.`,
-      );
-    }
-    categories = shuffleElements(eligible)
-      .slice(0, BOARD_COLUMNS)
-      .map((c) => ({
-        title: c.title,
-        factoids: shuffleElements(c.factoids.filter(isValidFactoid)).slice(0, BOARD_ROWS),
-      }));
+  if (factoid.source !== undefined) {
+    clue.media = factoid.source;
   }
-  return toGameData(categories);
+
+  return clue;
 }
 
-export function toGameData(categories: FactoidCategory[]): GameData {
-  const rows = categories[0]?.factoids.length ?? 0;
+function toCategoryInput(category: FactoidCategory): CategoryInput {
+  const factoids = shuffleElements([...category.factoids]).slice(0, BOARD_ROWS);
+
+  return {
+    clues: factoids.map(toClueInput),
+    title: category.title,
+  };
+}
+
+export function pickRandomBoard(
+  categories: readonly FactoidCategory[] = boards.categories,
+): GameData {
+  const eligibleCategories = categories.filter(
+    (category) =>
+      category.title.trim().length > 0 &&
+      category.factoids.length >= BOARD_ROWS,
+  );
+
+  if (eligibleCategories.length < BOARD_COLUMNS) {
+    throw new Error(
+      `bad argument #0 to 'pickRandomBoard' (expected at least ${BOARD_COLUMNS} categories with ${BOARD_ROWS}+ factoids, got ${eligibleCategories.length})`,
+    );
+  }
+
+  const selectedCategories = shuffleElements(eligibleCategories).slice(
+    0,
+    BOARD_COLUMNS,
+  );
+
   return {
     rounds: [
       {
-        name: 'Jeopardy!',
-        ...(rows === ROW_VALUES.length ? { values: ROW_VALUES } : {}),
+        categories: selectedCategories.map(toCategoryInput),
         dailyDoubles: 0,
-        categories: categories.map((c) => ({
-          title: c.title,
-          clues: c.factoids.map((f) => ({
-            clue: f.answer,
-            response: f.question,
-            ...(f.value !== undefined ? { value: f.value } : {}),
-            ...(f.source !== undefined ? { media: f.source } : {}),
-          })),
-        })),
+        name: "Jeopardy!",
+        values: [...ROW_VALUES],
       },
     ],
   };

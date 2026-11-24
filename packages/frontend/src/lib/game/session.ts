@@ -11,7 +11,7 @@
  * wrong, or nobody buzzes in time.
  */
 import { JeopardyEngine, type Clue, type GameState, type Phase } from '@jeopardy/game-engine';
-import { pickRandomBoard, type FactoidFile } from '#lib/game/board.ts';
+import { pickRandomBoard } from '#lib/game/board.ts';
 
 export const PLAYER_IDS = ['p1', 'p2'] as const;
 export type PlayerId = (typeof PLAYER_IDS)[number];
@@ -52,10 +52,9 @@ export class GameSession {
   ) {}
 
   static start(
-    file: FactoidFile,
     opts: { rng?: () => number; names?: readonly string[] } = {},
   ): GameSession {
-    const data = pickRandomBoard(file);
+    const data = pickRandomBoard();
     const players = PLAYER_IDS.map((id, i) => ({
       id,
       name: opts.names?.[i]?.trim() || `Player ${i + 1}`,
