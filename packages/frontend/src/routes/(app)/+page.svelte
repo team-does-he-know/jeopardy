@@ -1,4 +1,5 @@
 <script lang="ts">
+  import nlp from "compromise";
   import { onMount } from "svelte";
 
   import { choice, makeIntentQuery, noul } from "@jeopardy/recognition-sdk";
@@ -49,8 +50,11 @@
             participationChoice.probabilities;
 
           if (wantsToJoin >= INTENT_CONFIDENCE_THRESHOLD) {
+            const document = nlp(text);
+            const name = document.people().out("text");
+
             console.log(
-              `Player ${voicePrintIdentifier} wants to join the game:`,
+              `Player ${name} (${voicePrintIdentifier}) wants to join the game:`,
               text,
             );
           } else if (wantsToLeave >= INTENT_CONFIDENCE_THRESHOLD) {
