@@ -6,9 +6,13 @@ import type {
 } from "@jeopardy/game-engine";
 import { JeopardyEngine } from "@jeopardy/game-engine";
 
+import type { DeepReadonly } from "#lib/util/types.ts";
+
+export type ReadonlyGameState = DeepReadonly<GameState>;
+
 let instance = $state.raw<JeopardyEngine | null>(null);
 
-let state = $state.raw<GameState | null>(null);
+let state = $state.raw<ReadonlyGameState | null>(null);
 
 let unsubscribe: (() => void) | null = null;
 
@@ -21,7 +25,7 @@ export const jeopardyEngine = {
     return instance !== null;
   },
 
-  get state(): GameState | null {
+  get state(): ReadonlyGameState | null {
     return state;
   },
 
@@ -35,10 +39,10 @@ export const jeopardyEngine = {
 
   initialize(
     data: GameData,
-    players: PlayerInput[],
-    options?: EngineOptions,
+    players: readonly Readonly<PlayerInput>[],
+    options?: Readonly<EngineOptions>,
   ): JeopardyEngine {
-    const engine = new JeopardyEngine(data, players, options);
+    const engine = new JeopardyEngine(data, [...players], options);
 
     this.dispose();
 

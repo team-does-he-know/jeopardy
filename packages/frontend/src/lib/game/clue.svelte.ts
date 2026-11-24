@@ -2,6 +2,8 @@ import type { Clue, JeopardyEngine } from "@jeopardy/game-engine";
 
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
+import type { DeepReadonly } from "#lib/util/types.ts";
+
 import type { Judgment } from "./judge.ts";
 import { judgeResponse } from "./judge.ts";
 
@@ -15,7 +17,7 @@ export interface Attempt extends Judgment {
 
 let attempts = $state.raw<readonly Attempt[]>([]);
 
-let current = $state.raw<Readonly<Clue> | null>(null);
+let current = $state.raw<DeepReadonly<Clue> | null>(null);
 
 let judging = $state(false);
 
@@ -47,7 +49,7 @@ export const activeClue = {
     return attempts;
   },
 
-  get current(): Readonly<Clue> | null {
+  get current(): DeepReadonly<Clue> | null {
     return current;
   },
 
