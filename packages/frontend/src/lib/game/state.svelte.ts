@@ -8,10 +8,10 @@
 import { goto } from '$app/navigation';
 import { asset, resolve } from '$app/paths';
 import type { GameState, Player } from '@jeopardy/game-engine';
-import type { FactoidFile } from './data.ts';
-import { GameSession, type Attempt, type CluePos } from './flow.ts';
-import { judgeResponse, type Judgment } from './judge.ts';
-import { FACTOIDS_FILE, USE_MODEL_JUDGE } from './config.ts';
+import type { FactoidFile } from '#lib/game/factoids.ts';
+import { GameSession, type Attempt, type CluePos } from '#lib/game/session.ts';
+import { judgeResponse, type Judgment } from '#lib/game/judge.ts';
+import { FACTOIDS_FILE, USE_MODEL_JUDGE } from '#lib/game/config.ts';
 
 const STORAGE_KEY = 'jeopardy:session';
 const inBrowser = typeof window !== 'undefined';

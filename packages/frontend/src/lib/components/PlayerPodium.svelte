@@ -3,6 +3,8 @@
 
   import { fitText } from "#lib/actions/fit-text.ts";
 
+  import { game, isGameOver } from "#lib/game/state.svelte.ts";
+
   import { money } from "#lib/util/format.ts";
 
   import PlayerPodiumPointer from "#lib/components/PlayerPodiumPointer.svelte";

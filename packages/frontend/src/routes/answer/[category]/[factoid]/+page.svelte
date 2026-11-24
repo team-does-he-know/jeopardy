@@ -11,6 +11,7 @@
     BUZZ_KEYS,
     BUZZ_WINDOW_MS,
   } from "#lib/game/config.ts";
+  import { PLAYER_IDS } from "#lib/game/session.ts";
   import {
     answerTimedOut,
     buzz,

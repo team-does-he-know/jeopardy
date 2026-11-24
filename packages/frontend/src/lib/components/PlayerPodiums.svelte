@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { players } from "#lib/game.svelte.ts";
+  import { players } from "#lib/game/state.svelte.ts";
 
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
 </script>
