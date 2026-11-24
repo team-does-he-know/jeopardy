@@ -6,7 +6,7 @@
   import { fitText } from "#lib/fitText.ts";
   import { money } from "#lib/format.ts";
   import { PLAYER_IDS } from "#lib/flow.ts";
-  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/config.ts";
+  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/game/config.ts";
   import {
     answerTimedOut,
     buzz,

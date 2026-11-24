@@ -4,7 +4,7 @@
   import { page } from '$app/state';
   import { fitText } from '#lib/fitText.ts';
   import { money } from '#lib/format.ts';
-  import { QUESTION_DISPLAY_MS } from '#lib/config.ts';
+  import { QUESTION_DISPLAY_MS } from '#lib/game/config.ts';
   import { game, guard, finishQuestion, paths, playerName } from '#lib/game.svelte.ts';
   import type { PageProps } from './$types';
 
