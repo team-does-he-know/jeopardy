@@ -1,39 +1,77 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
+  import { onMount } from "svelte";
 
-  import { DEFAULT_PLAYER_NAMES } from "#lib/game/config.ts";
-  import { paths } from "#lib/game/paths.ts";
-  import { gameSession } from "#lib/game/session.ts";
+  import { choice, makeIntentQuery, noul } from "@jeopardy/recognition-sdk";
+
+  import { INTENT_CONFIDENCE_THRESHOLD } from "#lib/config.ts";
+
+  import { typeSafeClient } from "#lib/services/type-safe-client.ts";
+  import { voiceTracker } from "#lib/services/voice-tracker.ts";
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
   import TitleBackground from "#lib/components/TitleBackground.svelte";
 
-  let names = $state<string[]>([...DEFAULT_PLAYER_NAMES]);
-  let loading = $state(false);
-  let error = $state<string | null>(null);
+  const titleScreenIntentQuery = makeIntentQuery(
+    choice(
+      "What is the speaker expressing about participating? Ignore speech-to-text typos, capitalization, or stray articles before names.",
+      {
+        wantsToJoin:
+          "The speaker BOTH introduces themselves in first person (such as 'I'm ...', 'my name is ...', 'this is ...', 'call me ...') AND expresses wanting or being ready to participate (such as asking to play or join, 'count me in', 'I'm in', or similar expressions).",
+        wantsToLeave:
+          "The speaker states they no longer want to participate, want to sit out, or ask to be removed (such as opting out, backing out, 'count me out', or asking to be taken out).",
+      },
+    ),
+    noul(
+      "Is the speaker saying casual chatter, unrelated speech, a third-person remark, etc.",
+    ),
+  );
 
-  async function start(event?: SubmitEvent) {
-    event?.preventDefault();
-    if (loading) return;
-    loading = true;
-    error = null;
-    try {
-      // On button press, pick a random board config from the JSON.
-      gameSession.start(
-        names.map((name, index) => ({
-          id: `p${index + 1}`,
-          name: name.trim() || `Player ${index + 1}`,
-        })),
-      );
-      await goto(paths.board());
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
-      loading = false;
-    }
-  }
+  onMount(() => {
+    let isDisposed = false;
 
-  window._start = start;
+    const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
+      async ({ text, voicePrintIdentifier }) => {
+        console.log({ voicePrintIdentifier, text });
+
+        if (!voicePrintIdentifier) {
+          return;
+        }
+
+        try {
+          const [participationChoice] = await typeSafeClient.systemOne(
+            titleScreenIntentQuery(text),
+          );
+
+          console.log({ participationChoice });
+
+          const { wantsToJoin, wantsToLeave } =
+            participationChoice.probabilities;
+
+          if (wantsToJoin >= INTENT_CONFIDENCE_THRESHOLD) {
+            console.log(
+              `Player ${voicePrintIdentifier} wants to join the game:`,
+              text,
+            );
+          } else if (wantsToLeave >= INTENT_CONFIDENCE_THRESHOLD) {
+            console.log(
+              `Player ${voicePrintIdentifier} no longer wants to play:`,
+              text,
+            );
+          }
+        } catch (caughtError) {
+          if (!isDisposed) {
+            console.error("Failed to classify join intent:", caughtError);
+          }
+        }
+      },
+    );
+
+    return () => {
+      isDisposed = true;
+      subscription[Symbol.dispose]();
+    };
+  });
 </script>
 
 <div class="title-screen">
@@ -41,10 +79,6 @@
 
   <JeopardyLogo />
   <IdentificationText />
-
-  {#if error}
-    <p class="error" role="alert">{error}</p>
-  {/if}
 </div>
 
 <style>
@@ -58,14 +92,5 @@
     gap: var(--size-fluid-5);
 
     height: 100%;
-  }
-
-  .error {
-    margin: 0;
-    padding: 1cqh 2cqw;
-
-    background: var(--wrong);
-    font-family: var(--clue);
-    font-size: 2.6cqh;
   }
 </style>
