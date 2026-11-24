@@ -11,6 +11,12 @@ export const gameSession = {
       jeopardyEngine.state?.phase === "gameOver" && activeClue.current === null
     );
   },
+
+  get isStarted(): boolean {
+    return (
+      jeopardyEngine.state !== null && jeopardyEngine.state.phase !== "lobby"
+    );
+  },
   end(): void {
     jeopardyEngine.dispose();
     activeClue.finish();

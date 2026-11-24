@@ -4,8 +4,7 @@
   import { goto } from "$app/navigation";
 
   import { paths } from "#lib/game/paths.ts";
-
-  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+  import { gameSession } from "#lib/game/session.ts";
 
   interface Props {
     readonly children?: Snippet;
@@ -14,12 +13,12 @@
   let { children }: Props = $props();
 
   $effect(() => {
-    if (!jeopardyEngine.isInitialized) {
+    if (!gameSession.isStarted) {
       goto(paths.start(), { replaceState: true });
     }
   });
 </script>
 
-{#if jeopardyEngine.isInitialized}
+{#if gameSession.isStarted}
   {@render children?.()}
 {/if}
