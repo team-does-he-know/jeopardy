@@ -1,10 +1,13 @@
 import type { InitializeVoicePrintRegistryOptions } from "@jeopardy/recognition-sdk";
 import { makeVoicePrintRegistry } from "@jeopardy/recognition-sdk";
 
-const STORAGE_KEY = "jeopardy:voice-print-registry";
+import {
+  VOICE_PRINT_REGISTRY_DIMENSION,
+  VOICE_PRINT_REGISTRY_STORAGE_KEY,
+} from "#lib/config.ts";
 
 export function loadVoicePrintRegistry(): void {
-  const text = localStorage.getItem(STORAGE_KEY);
+  const text = localStorage.getItem(VOICE_PRINT_REGISTRY_STORAGE_KEY);
 
   if (!text) {
     return;
@@ -18,11 +21,14 @@ export function loadVoicePrintRegistry(): void {
 export function saveVoicePrintRegistry(): void {
   const serialized = voicePrintRegistry.serialize();
 
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
+  localStorage.setItem(
+    VOICE_PRINT_REGISTRY_STORAGE_KEY,
+    JSON.stringify(serialized),
+  );
 }
 
 export const voicePrintRegistryOptions = {
-  dimension: 192,
+  dimension: VOICE_PRINT_REGISTRY_DIMENSION,
 } as const satisfies InitializeVoicePrintRegistryOptions;
 
 export const voicePrintRegistry = makeVoicePrintRegistry();
