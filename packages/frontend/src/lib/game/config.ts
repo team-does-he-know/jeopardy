@@ -10,9 +10,6 @@ export const ANSWER_TIME_MS = 15000;
 /** How long the Question Display Screen shows before returning to the board (ms). */
 export const QUESTION_DISPLAY_MS = 5000;
 
-/** Factoid JSON, relative to static/. */
-export const FACTOIDS_FILE = 'data/factoids.json';
-
 /** Default names on the start screen. */
 export const DEFAULT_PLAYER_NAMES = ['Player 1', 'Player 2'] as const;
 

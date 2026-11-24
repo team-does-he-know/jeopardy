@@ -6,12 +6,12 @@
  * refresh or a direct URL load lands the players back where they were.
  */
 import { goto } from '$app/navigation';
-import { asset, resolve } from '$app/paths';
+import { resolve } from '$app/paths';
 import type { GameState, Player } from '@jeopardy/game-engine';
-import type { FactoidFile } from '#lib/game/factoids.ts';
+import boards from '#lib/game/boards.json';
 import { GameSession, type Attempt, type CluePos } from '#lib/game/session.ts';
 import { judgeResponse, type Judgment } from '#lib/game/judge.ts';
-import { FACTOIDS_FILE, USE_MODEL_JUDGE } from '#lib/game/config.ts';
+import { USE_MODEL_JUDGE } from '#lib/game/config.ts';
 
 const STORAGE_KEY = 'jeopardy:session';
 const inBrowser = typeof window !== 'undefined';
@@ -126,12 +126,9 @@ export function canBuzz(playerId: string): boolean {
 // Actions
 // ---------------------------------------------------------------------------
 
-/** Start screen: load the JSON and pick a random board config. */
-export async function newGame(names: readonly string[]): Promise<void> {
-  const res = await fetch(asset(FACTOIDS_FILE));
-  if (!res.ok) throw new Error(`Could not load factoids (${res.status}).`);
-  const file = (await res.json()) as FactoidFile;
-  session = GameSession.start(file, { names });
+/** Start screen: pick a random board config from the bundled JSON. */
+export function newGame(names: readonly string[]): void {
+  session = GameSession.start(boards, { names });
   loaded = true;
   game.lastJudgment = null;
   sync();

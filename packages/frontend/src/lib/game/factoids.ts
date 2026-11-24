@@ -1,7 +1,7 @@
 /**
  * Factoid JSON format and random board selection.
  *
- * The JSON (static/data/factoids.json) can take any of these shapes:
+ * The JSON (#lib/game/boards.json) can take any of these shapes:
  *
  *   1. A pool of categories — a random board is assembled from it:
  *        { "categories": [ { "title": "...", "factoids": [ ... ] }, ... ] }
