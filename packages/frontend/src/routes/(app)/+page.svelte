@@ -7,7 +7,6 @@
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
-  import PlayerPodiums from "#lib/components/PlayerPodiums.svelte";
   import TitleBackground from "#lib/components/TitleBackground.svelte";
 
   let names = $state<string[]>([...DEFAULT_PLAYER_NAMES]);
@@ -47,8 +46,6 @@
     <p class="error" role="alert">{error}</p>
   {/if}
 </div>
-
-<PlayerPodiums />
 
 <style>
   .title-screen {
