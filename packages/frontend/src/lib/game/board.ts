@@ -1,8 +1,8 @@
 import type { CategoryInput, ClueInput, GameData } from "@jeopardy/game-engine";
 
-import { pickElement } from "#lib/util/random.ts";
+import boardData from "#lib/assets/boards.json";
 
-import boardData from "./boards.json";
+import { pickElement } from "#lib/util/random.ts";
 
 const ROW_VALUES = [200, 400, 600, 800, 1000] as const;
 
