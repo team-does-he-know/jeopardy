@@ -34,6 +34,6 @@ const voiceTrackerOptions = {
   sherpaModelResource: SHERPA_MODEL_RESOURCE,
   speakerMatchThreshold: 0.55,
   voicePrintRegistry,
-} satisfies VoiceTrackerOptions;
+} as const satisfies VoiceTrackerOptions;
 
 export const voiceTracker = makeVoiceTracker(voiceTrackerOptions);
