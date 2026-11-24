@@ -13,15 +13,15 @@ let state = $state.raw<GameState | null>(null);
 let unsubscribe: (() => void) | null = null;
 
 export const jeopardyEngine = {
-  get instance() {
+  get instance(): JeopardyEngine | null {
     return instance;
   },
 
-  get isInitialized() {
+  get isInitialized(): boolean {
     return instance !== null;
   },
 
-  get state() {
+  get state(): GameState | null {
     return state;
   },
 
