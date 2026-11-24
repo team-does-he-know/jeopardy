@@ -23,7 +23,7 @@ export function saveVoicePrintRegistry(): void {
 
 export const voicePrintRegistryOptions = {
   dimension: 192,
-} satisfies InitializeVoicePrintRegistryOptions;
+} as const satisfies InitializeVoicePrintRegistryOptions;
 
 export const voicePrintRegistry = makeVoicePrintRegistry();
 

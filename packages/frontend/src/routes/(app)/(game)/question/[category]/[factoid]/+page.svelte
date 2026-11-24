@@ -1,19 +1,19 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { goto } from '$app/navigation';
-  import { page } from '$app/state';
-  import { fitText } from '#lib/fitText.ts';
-  import { money } from '#lib/format.ts';
-  import { QUESTION_DISPLAY_MS } from '#lib/config.ts';
-  import { game, guard, finishQuestion, paths, playerName } from '#lib/game.svelte.ts';
-  import type { PageProps } from './$types';
+  import { onMount } from "svelte";
 
-  let { params }: PageProps = $props();
+  import { goto } from "$app/navigation";
 
-  const category = $derived(Number(params.category));
-  const factoid = $derived(Number(params.factoid));
-  const clue = $derived(game.state?.rounds[0]?.categories[category]?.clues[factoid] ?? null);
-  const attempts = $derived(game.attempts);
+  import { fitText } from "#lib/actions/fit-text.ts";
+
+  import { activeClue } from "#lib/game/clue.svelte.ts";
+  import { QUESTION_DISPLAY_MS } from "#lib/game/config.ts";
+  import { paths } from "#lib/game/paths.ts";
+  import { gameSession } from "#lib/game/session.ts";
+
+  import { money } from "#lib/util/format.ts";
+
+  const clue = $derived(activeClue.current);
+  const attempts = $derived(activeClue.attempts);
 
   let advanced = false;
 
@@ -21,30 +21,40 @@
   function next() {
     if (advanced) return;
     advanced = true;
-    finishQuestion();
+    activeClue.finish();
     goto(paths.board());
   }
 
   onMount(() => {
-    if (!guard(page.url.pathname)) return;
     const timer = setTimeout(next, QUESTION_DISPLAY_MS);
     return () => clearTimeout(timer);
   });
 </script>
 
-<svelte:window onkeydown={(e) => (e.key === ' ' || e.key === 'Enter') && next()} />
+<svelte:window
+  onkeydown={(e) => (e.key === " " || e.key === "Enter") && next()}
+/>
 
 <!-- Question Display Screen: the JSON already has the question pre-formatted. -->
 <button class="screen" onclick={next} aria-label="Back to the board">
   {#if clue}
-    <span class="question" use:fitText={{ text: clue.response, maxRatio: 0.2 }}>{clue.response}</span>
+    <span class="question">
+      <span use:fitText={{ max: 14, min: 4, step: 0.5, unit: "cqh" }}>
+        {clue.response}
+      </span>
+    </span>
   {/if}
   <span class="results">
     {#each attempts as a, i (i)}
-      <span class="delta shadowed" class:gain={a.correct} class:loss={!a.correct}>
-        {a.correct ? '✓' : '✗'} {playerName(a.playerId)}
-        {a.correct ? '+' : ''}{money(a.delta)}
-        <small>{a.response ? `“${a.response}”` : 'out of time'}</small>
+      <span
+        class="delta shadowed"
+        class:gain={a.correct}
+        class:loss={!a.correct}
+      >
+        {a.correct ? "✓" : "✗"}
+        {gameSession.getPlayer(a.playerId)?.name ?? ""}
+        {a.correct ? "+" : ""}{money(a.delta)}
+        <small>{a.response ? `“${a.response}”` : "out of time"}</small>
       </span>
     {:else}
       <span class="delta shadowed nobody">Nobody buzzed in</span>

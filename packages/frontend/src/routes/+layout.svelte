@@ -1,19 +1,18 @@
 <script lang="ts">
   import "../app.css";
 
-  import { onNavigate } from "$app/navigation";
-
   import type { LayoutProps } from "./$types";
 
+  import { onNavigate } from "$app/navigation";
+
   import favicon from "#lib/assets/favicon.svg";
-  import ResourceGate from "#lib/components/ResourceGate.svelte";
-  import VoicePrintRegistryGate from "#lib/components/VoicePrintRegistryGate.svelte";
-  import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
 
   let { children }: LayoutProps = $props();
 
   function routeName(id: string): string {
-    return id === "/" ? "root" : id.slice(1).replaceAll("/", "-");
+    const stripped = id.replace(/\/\([^)]+\)/g, "") || "/";
+
+    return stripped === "/" ? "root" : stripped.slice(1).replaceAll("/", "-");
   }
 
   onNavigate((navigation) => {
@@ -56,13 +55,7 @@
 
 <div class="viewport">
   <main class="stage">
-    <ResourceGate>
-      <VoicePrintRegistryGate>
-        <VoiceTrackerGate>
-          {@render children()}
-        </VoiceTrackerGate>
-      </VoicePrintRegistryGate>
-    </ResourceGate>
+    {@render children()}
   </main>
 </div>
 

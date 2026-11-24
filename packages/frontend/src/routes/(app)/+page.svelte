@@ -1,8 +1,9 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
 
-  import { DEFAULT_PLAYER_NAMES } from "#lib/config.ts";
-  import { newGame, paths } from "#lib/game.svelte.ts";
+  import { DEFAULT_PLAYER_NAMES } from "#lib/game/config.ts";
+  import { paths } from "#lib/game/paths.ts";
+  import { gameSession } from "#lib/game/session.ts";
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
@@ -20,7 +21,12 @@
     error = null;
     try {
       // On button press, pick a random board config from the JSON.
-      await newGame(names);
+      gameSession.start(
+        names.map((name, index) => ({
+          id: `p${index + 1}`,
+          name: name.trim() || `Player ${index + 1}`,
+        })),
+      );
       await goto(paths.board());
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);

@@ -1,20 +1,13 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-
   import { goto } from "$app/navigation";
-  import { page } from "$app/state";
 
-  import { money } from "#lib/format.ts";
-  import {
-    game,
-    guard,
-    paths,
-    pickClue,
-    players,
-    isGameOver,
-    winners,
-    quitGame,
-  } from "#lib/game.svelte.ts";
+  import { activeClue } from "#lib/game/clue.svelte.ts";
+  import { paths } from "#lib/game/paths.ts";
+  import { gameSession } from "#lib/game/session.ts";
+
+  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+
+  import { money } from "#lib/util/format.ts";
 
   import CategoryColumn from "#lib/components/CategoryColumn.svelte";
   import CategoryGrid from "#lib/components/CategoryGrid.svelte";
@@ -23,26 +16,26 @@
   import PlayerPodiums from "#lib/components/PlayerPodiums.svelte";
 
   // Look up the board and the players from state.
-  const round = $derived(game.state?.rounds[0] ?? null);
-  const over = $derived(isGameOver());
-  const champions = $derived(over ? winners() : []);
+  const round = $derived(jeopardyEngine.state?.rounds[0] ?? null);
+  const over = $derived(gameSession.isGameOver());
+  const champions = $derived(
+    over
+      ? gameSession.getStandings().filter((standing) => standing.rank === 1)
+      : [],
+  );
 
   let isGridAnimated = $state(true);
   let isGridPulledBack = $state(false);
 
   function playAgain() {
-    quitGame();
+    gameSession.end();
     goto(paths.start());
   }
 
   function select(category: number, factoid: number) {
-    pickClue(category, factoid);
-    goto(paths.prize({ category, factoid }));
+    activeClue.selectAt(category, factoid);
+    goto(paths.prize(category, factoid));
   }
-
-  onMount(() => {
-    guard(page.url.pathname);
-  });
 
   $effect(() => {
     if (!isGridAnimated || isGridPulledBack) {
@@ -82,7 +75,7 @@
         </h2>
 
         <div class="finals">
-          {#each players() as player (player.id)}
+          {#each jeopardyEngine.state?.players ?? [] as player (player.id)}
             <div class="final-row">
               <span class="final-name shadowed">{player.name}</span>
               <span class="final shadowed" class:negative={player.score < 0}>

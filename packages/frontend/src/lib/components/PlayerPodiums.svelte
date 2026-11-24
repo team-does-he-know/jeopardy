@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { players } from "#lib/game.svelte.ts";
+  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
 </script>
 
 <div class="player-podiums">
-  {#each players() as player (player.id)}
+  {#each jeopardyEngine.state?.players ?? [] as player (player.id)}
     <PlayerPodium {player} />
   {/each}
 </div>

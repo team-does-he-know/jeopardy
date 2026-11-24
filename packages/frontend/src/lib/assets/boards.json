@@ -1,0 +1,68 @@
+{
+  "boards": [
+    {
+      "categories": [
+        {
+          "title": "Video Game Pioneers",
+          "factoids": [
+            { "answer": "He invented Duck Hunt.", "question": "Who is Gunpei Yokoi?" },
+            { "answer": "He created Super Mario Bros. and The Legend of Zelda.", "question": "Who is Shigeru Miyamoto?" },
+            { "answer": "This 1972 Atari arcade game simulated table tennis.", "question": "What is Pong?" },
+            { "answer": "He designed Pac-Man for Namco.", "question": "Who is Toru Iwatani?" },
+            { "answer": "Alexey Pajitnov created this falling-block puzzle game in 1984.", "question": "What is Tetris?" }
+          ]
+        },
+        {
+          "title": "World Capitals",
+          "factoids": [
+            { "answer": "The capital of France.", "question": "What is Paris?" },
+            { "answer": "The capital of Japan.", "question": "What is Tokyo?" },
+            { "answer": "Not Sydney, it's the capital of Australia.", "question": "What is Canberra?" },
+            { "answer": "The capital of Canada.", "question": "What is Ottawa?" },
+            { "answer": "The capital of Turkey.", "question": "What is Ankara?" }
+          ]
+        },
+        {
+          "title": "Computing",
+          "factoids": [
+            { "answer": "Eight bits make one of these.", "question": "What is a byte?" },
+            { "answer": "This language adds static types to JavaScript.", "question": "What is TypeScript?" },
+            { "answer": "A last-in, first-out data structure.", "question": "What is a stack?" },
+            { "answer": "She is often called the first computer programmer.", "question": "Who is Ada Lovelace?" },
+            { "answer": "His 1936 paper described a theoretical computing machine.", "question": "Who is Alan Turing?" }
+          ]
+        },
+        {
+          "title": "Geography",
+          "factoids": [
+            { "answer": "The longest river in Africa.", "question": "What is the Nile?" },
+            { "answer": "The largest ocean on Earth.", "question": "What is the Pacific Ocean?" },
+            { "answer": "The tallest mountain above sea level.", "question": "What is Mount Everest?" },
+            { "answer": "The largest hot desert in the world.", "question": "What is the Sahara?" },
+            { "answer": "The smallest country in the world.", "question": "What is Vatican City?" }
+          ]
+        },
+        {
+          "title": "History",
+          "factoids": [
+            { "answer": "The Declaration of Independence was signed in this year.", "question": "What is 1776?" },
+            { "answer": "This ship sank in 1912 after hitting an iceberg.", "question": "What is the Titanic?" },
+            { "answer": "This wall fell in November 1989.", "question": "What is the Berlin Wall?" },
+            { "answer": "First person to walk on the Moon.", "question": "Who is Neil Armstrong?" },
+            { "answer": "Genghis Khan founded this empire.", "question": "What is the Mongol Empire?" }
+          ]
+        },
+        {
+          "title": "Music",
+          "factoids": [
+            { "answer": "A standard piano has this many keys.", "question": "What is 88?" },
+            { "answer": "He composed the \"Moonlight Sonata.\"", "question": "Who is Ludwig van Beethoven?" },
+            { "answer": "Known as the \"King of Pop.\"", "question": "Who is Michael Jackson?" },
+            { "answer": "Liverpool band of John, Paul, George and Ringo.", "question": "Who are the Beatles?" },
+            { "answer": "This Austrian composer wrote \"The Magic Flute.\"", "question": "Who is Wolfgang Amadeus Mozart?" }
+          ]
+        }
+      ]
+    }
+  ]
+}

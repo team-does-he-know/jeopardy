@@ -149,3 +149,11 @@ export function makeRandomNumberGenerator(
     shuffleElements,
   };
 }
+
+export const {
+  pickElement,
+  random,
+  randomFloat,
+  randomInteger,
+  shuffleElements,
+} = makeRandomNumberGenerator();
