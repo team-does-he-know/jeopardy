@@ -55,7 +55,7 @@ export class GameSession {
     file: FactoidFile,
     opts: { rng?: () => number; names?: readonly string[] } = {},
   ): GameSession {
-    const data = pickRandomBoard(file, opts.rng);
+    const data = pickRandomBoard(file);
     const players = PLAYER_IDS.map((id, i) => ({
       id,
       name: opts.names?.[i]?.trim() || `Player ${i + 1}`,

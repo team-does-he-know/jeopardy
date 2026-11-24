@@ -14,6 +14,7 @@
  * Question Display Screen ("Who is Gunpei Yokoi?").
  */
 import type { GameData } from '@jeopardy/game-engine';
+import { pickElement, shuffleElements } from '#lib/util/random.ts';
 
 export interface Factoid {
   answer: string;
@@ -47,23 +48,14 @@ function isValidFactoid(f: Factoid | null | undefined): f is Factoid {
     typeof f.question === 'string' && !!f.question.trim();
 }
 
-function shuffle<T>(items: readonly T[], rng: () => number): T[] {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-}
-
 /** Picks a random board from the JSON and converts it to engine GameData. */
-export function pickRandomBoard(file: FactoidFile, rng: () => number = Math.random): GameData {
+export function pickRandomBoard(file: FactoidFile): GameData {
   const boards = Array.isArray(file) ? undefined : file.boards;
   const pool = Array.isArray(file) ? file : (file.categories ?? []);
 
   let categories: FactoidCategory[];
   if (boards && boards.length > 0) {
-    categories = boards[Math.floor(rng() * boards.length)]!.categories;
+    categories = pickElement(boards).categories;
   } else {
     const eligible = pool.filter(
       (c) => c?.title?.trim() && (c.factoids ?? []).filter(isValidFactoid).length >= BOARD_ROWS,
@@ -73,11 +65,11 @@ export function pickRandomBoard(file: FactoidFile, rng: () => number = Math.rand
         `Need at least ${BOARD_COLUMNS} categories with ${BOARD_ROWS}+ factoids each; found ${eligible.length}.`,
       );
     }
-    categories = shuffle(eligible, rng)
+    categories = shuffleElements(eligible)
       .slice(0, BOARD_COLUMNS)
       .map((c) => ({
         title: c.title,
-        factoids: shuffle(c.factoids.filter(isValidFactoid), rng).slice(0, BOARD_ROWS),
+        factoids: shuffleElements(c.factoids.filter(isValidFactoid)).slice(0, BOARD_ROWS),
       }));
   }
   return toGameData(categories);
