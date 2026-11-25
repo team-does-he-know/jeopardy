@@ -16,8 +16,6 @@
 
   import { money } from "#lib/util/format.ts";
 
-  import PlayerPodium from "#lib/components/PlayerPodium.svelte";
-
   let { params }: PageProps = $props();
 
   const category = $derived(Number(params.category));
@@ -91,15 +89,6 @@
     if (!answeringId || !response.trim() || activeClue.judging) return;
     await activeClue.submitAnswer(answeringId, response.trim());
   }
-
-  function statusFor(id: string): string {
-    if (answeringId === id) return "Answering…";
-    if (active?.attemptedBy.includes(id)) return "Already tried";
-    const i = currentPlayers.findIndex((player) => player.id === id);
-    return phase === "buzzersOpen"
-      ? `Buzz: ${BUZZ_KEYS[i]?.toUpperCase()}`
-      : "";
-  }
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -169,37 +158,14 @@
       </div>
     {/if}
   </div>
-
-  <div class="podiums">
-    {#each currentPlayers as p, i (p.id)}
-      {@const tried = !!active?.attemptedBy.includes(p.id)}
-      <div class="slot">
-        <PlayerPodium
-          name={p.name}
-          score={p.score}
-          lit={answeringId === p.id}
-          dimmed={tried}
-          label={statusFor(p.id)}
-        />
-        <button
-          class="buzz"
-          disabled={!activeClue.canBuzz(p.id)}
-          onclick={() => activeClue.buzz(p.id)}
-          aria-label="Buzz in for {p.name} (key {BUZZ_KEYS[i]?.toUpperCase()})"
-        >
-          BUZZ
-        </button>
-      </div>
-    {/each}
-  </div>
 </section>
 
 <style>
   .screen {
     height: 100%;
     display: grid;
-    grid-template-rows: 1fr auto 21cqh;
-    padding: 5cqh 7cqw 2cqh;
+    grid-template-rows: 1fr auto;
+    padding: 5cqh 7cqw 16.5cqh;
     gap: 2cqh;
   }
 
@@ -256,8 +222,7 @@
     outline: none;
   }
 
-  .row button,
-  .buzz {
+  .row button {
     padding: 0 2.4cqw;
     font-family: var(--display);
     font-size: 3.2cqh;
@@ -268,8 +233,7 @@
     box-shadow: 0.4cqh 0.4cqh 0 #000;
   }
 
-  .row button:disabled,
-  .buzz:disabled {
+  .row button:disabled {
     opacity: 0.45;
     cursor: default;
   }
@@ -318,24 +282,5 @@
     to {
       transform: scaleX(0);
     }
-  }
-
-  .podiums {
-    display: flex;
-    justify-content: center;
-    gap: 14cqw;
-    min-height: 0;
-  }
-
-  .slot {
-    display: grid;
-    grid-template-columns: auto auto;
-    align-items: center;
-    gap: 1.2cqw;
-    min-height: 0;
-  }
-
-  .buzz {
-    height: 7cqh;
   }
 </style>
