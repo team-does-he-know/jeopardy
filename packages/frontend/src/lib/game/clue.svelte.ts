@@ -58,6 +58,10 @@ export const activeClue = {
     return current;
   },
 
+  get isResolved(): boolean {
+    return current !== null && !jeopardyEngine.state?.activeClue;
+  },
+
   buzz(playerId: string): boolean {
     const { instance: engine } = jeopardyEngine;
 

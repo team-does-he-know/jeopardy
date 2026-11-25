@@ -17,49 +17,55 @@
   let { params }: PageProps = $props();
 
   const category = $derived(Number(params.category));
-  const factoid = $derived(Number(params.factoid));
+
   const clue = $derived(activeClue.current);
+
+  const factoid = $derived(Number(params.factoid));
+
   const phase = $derived(jeopardyEngine.state?.phase ?? null);
-  const active = $derived(jeopardyEngine.state?.activeClue ?? null);
-  const answeringId = $derived(active?.answeringPlayerId ?? null);
 
-  let ready = $state(false);
-  let leaving = false;
+  function getPhaseDuration(): number | null {
+    switch (phase) {
+      case "answering":
+        return ANSWER_TIME_MS;
 
-  onMount(() => {
-    activeClue.openBuzzers(); // opens the buzzers (no-op if already open)
-    ready = true;
-  });
-
-  // Timers: a buzz window while buzzers are open, an answer clock once someone buzzes.
-  $effect(() => {
-    if (!ready) return;
-    if (phase === "buzzersOpen") {
-      const t = setTimeout(activeClue.timeExpired, BUZZ_WINDOW_MS);
-      return () => clearTimeout(t);
+      case "buzzersOpen":
+        return BUZZ_WINDOW_MS;
     }
-    if (phase === "answering") {
-      const t = setTimeout(activeClue.timeExpired, ANSWER_TIME_MS);
-      return () => clearTimeout(t);
-    }
-  });
 
-  // Clue finished (someone was right, both were wrong, or time ran out) -> Question screen.
-  $effect(() => {
-    if (!ready || leaving || !activeClue.current) return;
-    if (
-      phase !== "buzzersOpen" &&
-      phase !== "answering" &&
-      phase !== "reading"
-    ) {
-      leaving = true;
+    return null;
+  }
+
+  function navigateIfResolved(): void {
+    if (activeClue.isResolved) {
       goto(paths.question(category, factoid));
     }
+  }
+
+  onMount(() => {
+    activeClue.openBuzzers();
+  });
+
+  $effect(() => {
+    const duration = getPhaseDuration();
+
+    if (duration === null) {
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      activeClue.timeExpired();
+      navigateIfResolved();
+    }, duration);
+
+    return () => {
+      clearTimeout(timeout);
+    };
   });
 
   onAnswerScreenIntents(
     () => {
-      if (!clue || leaving || !ready) {
+      if (!clue) {
         return null;
       }
 
@@ -68,7 +74,6 @@
           return { clue, phase: "buzzing" };
 
         case "answering":
-        case "dailyDoubleAnswer":
           return { clue, phase: "answering" };
 
         default:
@@ -79,27 +84,25 @@
       switch (intent.type) {
         case "correctAnswer":
         case "incorrectAnswer":
-          if (answeringId === intent.voicePrintIdentifier) {
-            activeClue.ruleAnswer(
-              answeringId,
-              intent.type === "correctAnswer",
-              intent.text,
-            );
-          }
-
+          activeClue.ruleAnswer(
+            intent.voicePrintIdentifier,
+            intent.type === "correctAnswer",
+            intent.text,
+          );
           break;
 
         case "wantsToBuzz":
-          if (activeClue.canBuzz(intent.voicePrintIdentifier)) {
-            activeClue.buzz(intent.voicePrintIdentifier);
-          }
+          activeClue.buzz(intent.voicePrintIdentifier);
 
           break;
 
         case "wantsToPass":
           activeClue.pass(intent.voicePrintIdentifier);
+
           break;
       }
+
+      navigateIfResolved();
     },
   );
 </script>
