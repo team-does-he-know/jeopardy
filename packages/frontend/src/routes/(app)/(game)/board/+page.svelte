@@ -58,8 +58,8 @@
 
             <CategoryPrizeBox
               disabled={clue.used && !isSelected}
-              {isSelected}
               onSelectEnd={handleSelectEnd}
+              {isSelected}
               animate
             >
               {money(clue.value)}
