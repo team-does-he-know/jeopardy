@@ -14,6 +14,12 @@ import { pickRandomBoard } from "./board.ts";
 import { activeClue } from "./clue.svelte.ts";
 
 export const gameSession = {
+  get controlPlayerId(): string | null {
+    const { state } = jeopardyEngine;
+
+    return state?.controlPlayerId ?? null;
+  },
+
   get currentRound(): DeepReadonly<Round> | null {
     const { state } = jeopardyEngine;
 
