@@ -29,6 +29,21 @@
     inset-inline: 0;
     inset-block-end: 0;
 
+    view-transition-name: player-podiums;
     z-index: var(--layer-important);
+  }
+
+  ::view-transition-group(player-podiums) {
+    animation: none;
+
+    z-index: var(--layer-important);
+  }
+
+  ::view-transition-old(player-podiums) {
+    display: none;
+  }
+
+  ::view-transition-new(player-podiums) {
+    animation: none;
   }
 </style>
