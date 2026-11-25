@@ -49,7 +49,6 @@
 <style>
   .board-screen {
     display: grid;
-    position: relative;
 
     grid-template-rows: 1fr 15cqh;
 
