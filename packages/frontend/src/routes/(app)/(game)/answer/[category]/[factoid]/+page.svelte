@@ -16,6 +16,8 @@
 
   import { money } from "#lib/util/format.ts";
 
+  import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
+
   let { params }: PageProps = $props();
 
   const category = $derived(Number(params.category));
@@ -93,38 +95,16 @@
 
 <svelte:window onkeydown={onKey} />
 
-<!-- Answer Display Screen -->
-<section class="screen">
+<div class="answer-screen">
   {#if clue}
-    <div class="clue shadowed">
-      <span use:fitText={{ max: 9, min: 3, step: 0.5, unit: "cqh" }}>
-        {clue.clue}
-      </span>
-    </div>
+    <CategoryTitleBox>{clue.clue}</CategoryTitleBox>
   {/if}
-</section>
+</div>
 
 <style>
-  .screen {
-    height: 100%;
+  .answer-screen {
     display: grid;
-    padding: 5cqh 7cqw 16.5cqh;
-  }
 
-  .clue {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
     height: 100%;
-    min-height: 0;
-    overflow: hidden;
-    text-align: center;
-    text-transform: uppercase;
-    line-height: 1.3;
-    font-family: var(--clue);
-    font-weight: 700;
-    color: var(--white);
-    text-shadow: 0.08em 0.08em 0 #000;
   }
 </style>
