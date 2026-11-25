@@ -11,14 +11,14 @@ export interface IdentifiedUtteranceEvent extends UtteranceEvent {
   >;
 }
 
-export type VoiceIntentHandler<TItems extends unknown[]> = (
+export type VoiceIntentCallback<TItems extends unknown[]> = (
   answers: TItems,
   utterance: IdentifiedUtteranceEvent,
 ) => void | Promise<void>;
 
 export function onVoiceIntent<TItems extends unknown[]>(
   query: IntentQuery<TItems>,
-  onMatch: VoiceIntentHandler<TItems>,
+  onVoiceIntent: VoiceIntentCallback<TItems>,
 ): void {
   onMount(() => {
     let isDisposed = false;
@@ -37,7 +37,7 @@ export function onVoiceIntent<TItems extends unknown[]>(
           return;
         }
 
-        await onMatch(answers, { ...utterance, voicePrintIdentifier });
+        await onVoiceIntent(answers, { ...utterance, voicePrintIdentifier });
       } catch (caughtError) {
         if (!isDisposed) {
           console.error(
