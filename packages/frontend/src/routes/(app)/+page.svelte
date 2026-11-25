@@ -4,7 +4,7 @@
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
-  import TitleBackground from "#lib/components/TitleBackground.svelte";
+  import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
   gameSession.reset();
 
@@ -31,7 +31,7 @@
 </script>
 
 <div class="title-screen">
-  <TitleBackground />
+  <TitleScreenBackground />
 
   <JeopardyLogo />
   <IdentificationText />
