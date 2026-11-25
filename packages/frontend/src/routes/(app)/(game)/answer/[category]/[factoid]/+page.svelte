@@ -65,10 +65,23 @@
   }
 
   onAnswerScreenIntents(
-    () =>
-      ready && !leaving && clue && phase === "buzzersOpen"
-        ? { clue, phase: "buzzing" }
-        : null,
+    () => {
+      if (!clue || leaving || !ready) {
+        return null;
+      }
+
+      switch (phase) {
+        case "buzzersOpen":
+          return { clue, phase: "buzzing" };
+
+        case "answering":
+        case "dailyDoubleAnswer":
+          return { clue, phase: "answering" };
+
+        default:
+          return null;
+      }
+    },
     (intent) => {
       switch (intent.type) {
         case "wantsToBuzz":
