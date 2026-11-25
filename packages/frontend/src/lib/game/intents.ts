@@ -1,5 +1,5 @@
-import type { Round } from "@jeopardy/game-engine";
-import type { ChoiceAnswer } from "@jeopardy/recognition-sdk";
+import type { Clue, Round } from "@jeopardy/game-engine";
+import type { ChoiceAnswer, IntentQuery } from "@jeopardy/recognition-sdk";
 import {
   choice,
   extractEntityName,
@@ -12,6 +12,7 @@ import {
   INTENT_REJECTION_THRESHOLD,
 } from "#lib/config.ts";
 
+import type { IdentifiedUtteranceEvent } from "#lib/hooks/voice-intent.ts";
 import { onVoiceIntent } from "#lib/hooks/voice-intent.ts";
 
 import type { DeepReadonly } from "#lib/util/types.ts";
@@ -25,6 +26,18 @@ interface VoiceIntentBase<TType extends string> {
 
   readonly voicePrintIdentifier: string;
 }
+
+export interface AnswerScreenState {
+  readonly clue: DeepReadonly<Clue>;
+
+  readonly phase: "answering" | "buzzing";
+}
+
+export type AnswerScreenIntent =
+  | VoiceIntentBase<"correctAnswer">
+  | VoiceIntentBase<"incorrectAnswer">
+  | VoiceIntentBase<"wantsToBuzz">
+  | VoiceIntentBase<"wantsToPass">;
 
 export type BoardScreenIntent = VoiceIntentBase<"selectClue"> & {
   readonly categoryIndex: number;
@@ -40,6 +53,21 @@ export type TitleScreenIntent =
     })
   | VoiceIntentBase<"wantsToLeave">
   | VoiceIntentBase<"wantsToStart">;
+
+const buzzIntentQuery = makeIntentQuery(
+  choice(
+    "Is the speaker commanding to buzz in or give up on the clue? Ignore typos, capitalization, punctuation, and filler words.",
+    {
+      wantsToBuzz:
+        "Explicitly claims the buzzer to answer (ex. 'buzz', 'buzz in', 'me', 'I know it', 'I'd like to answer').",
+      wantsToPass:
+        "Explicitly gives up or asks to skip the clue (ex. 'pass', 'I pass', 'skip', 'I don't know', 'no idea').",
+    },
+  ),
+  noul(
+    "Is the speaker making casual commentary about difficulty, thinking aloud, or saying a trivia answer instead of explicitly buzzing in or passing? Ignore capitalization and punctuation.",
+  ),
+);
 
 const titleScreenIntentQuery = makeIntentQuery(
   noul(
@@ -58,6 +86,29 @@ const titleScreenIntentQuery = makeIntentQuery(
     "Is the speaker chatting, making a third-person remark, or missing a name instead of joining with a name, leaving, or starting the game? Ignore capitalization and punctuation.",
   ),
 );
+
+function makeAnswerIntentQuery(clue: DeepReadonly<Clue>) {
+  const acceptedResponses = [clue.response, ...clue.alternates]
+    .map((entry) => `"${entry}"`)
+    .join(" or ");
+
+  return makeIntentQuery(
+    noul(
+      "Is the speaker asking to pass, skip, or saying they don't know (ex. 'pass', 'I pass', 'skip', 'I don't know', 'no idea')? Ignore typos, capitalization, and punctuation.",
+    ),
+    choice(
+      `Does the speaker ask ${acceptedResponses} with a matching question word (who/what/where)? Ignore verb tense, capitalization, and punctuation.`,
+      {
+        correctAnswer: `Asks ${acceptedResponses} or an equivalent question with any verb tense or connectives (is/was/are/were, a/the).`,
+        incorrectAnswer:
+          "Different entity, wrong entity, not a question, or wrong question word (like 'what' for a person).",
+      },
+    ),
+    noul(
+      "Is the speaker making casual chatter or thinking aloud instead of giving a trivia guess or passing (ex. 'hold on', 'let me think', 'I forgot', 'what was the clue')? Ignore capitalization and punctuation.",
+    ),
+  );
+}
 
 function makeBoardScreenIntentQuery(round: DeepReadonly<Round> | null) {
   if (!round) {
@@ -105,6 +156,89 @@ function pickConfidentChoice<TKey extends string>(
   }
 
   return choiceAnswer.choice;
+}
+
+function onCluePhaseIntent<TItems extends unknown[]>(
+  getState: () => AnswerScreenState | null,
+  phase: AnswerScreenState["phase"],
+  getQuery: (clue: DeepReadonly<Clue>) => IntentQuery<TItems>,
+  onAnswers: (
+    answers: TItems,
+    utterance: IdentifiedUtteranceEvent,
+  ) => void | Promise<void>,
+): void {
+  onVoiceIntent(
+    (inputState, model) => {
+      const state = getState();
+
+      return state?.phase === phase
+        ? getQuery(state.clue)(inputState, model)
+        : null;
+    },
+    (answers, utterance) => {
+      if (getState()?.phase === phase) {
+        return onAnswers(answers, utterance);
+      }
+    },
+  );
+}
+
+export function onAnswerScreenIntents(
+  getState: () => AnswerScreenState | null,
+  onIntent: IntentHandler<AnswerScreenIntent>,
+): void {
+  onCluePhaseIntent(
+    getState,
+    "buzzing",
+    () => buzzIntentQuery,
+    ([turnChoice, neither], { text, voicePrintIdentifier }) => {
+      if (neither.noul >= INTENT_REJECTION_THRESHOLD) {
+        return;
+      }
+
+      const pickedTurnChoice = pickConfidentChoice(turnChoice);
+
+      if (pickedTurnChoice) {
+        return onIntent({
+          text,
+          type: pickedTurnChoice,
+          voicePrintIdentifier,
+        });
+      }
+    },
+  );
+
+  onCluePhaseIntent(
+    getState,
+    "answering",
+    makeAnswerIntentQuery,
+    (
+      [passCommand, answerChoice, neither],
+      { text, voicePrintIdentifier },
+    ) => {
+      if (neither.noul >= INTENT_REJECTION_THRESHOLD) {
+        return;
+      }
+
+      if (passCommand.noul >= INTENT_ACCEPTANCE_THRESHOLD) {
+        return onIntent({
+          text,
+          type: "wantsToPass",
+          voicePrintIdentifier,
+        });
+      }
+
+      const pickedAnswerChoice = pickConfidentChoice(answerChoice);
+
+      if (pickedAnswerChoice) {
+        return onIntent({
+          text,
+          type: pickedAnswerChoice,
+          voicePrintIdentifier,
+        });
+      }
+    },
+  );
 }
 
 export function onBoardScreenIntents(
