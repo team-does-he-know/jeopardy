@@ -17,7 +17,7 @@
   // Look up the board from state.
   const round = $derived(jeopardyEngine.state?.rounds[0] ?? null);
 
-  let isGridAnimated = $state(true);
+  const isGridAnimated = !gameSession.isStarted;
   let isGridPulledBack = $state(false);
 
   function select(category: number, factoid: number) {
