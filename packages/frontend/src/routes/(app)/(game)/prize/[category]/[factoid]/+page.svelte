@@ -32,7 +32,7 @@
 
 <div class="prize-screen">
   {#if clue}
-    <CategoryPrizeBox>{money(clue.value)}</CategoryPrizeBox>
+    <CategoryPrizeBox isSelected>{money(clue.value)}</CategoryPrizeBox>
   {/if}
 </div>
 
