@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
+  import { onBoardScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
 
@@ -16,16 +17,29 @@
 
   const round = $derived(gameSession.currentRound);
 
-  function select(category: number, factoid: number) {
-    activeClue.selectAt(category, factoid);
-    goto(paths.prize(category, factoid));
-  }
-
   function startGame(): void {
     if (!gameSession.isStarted) {
       gameSession.start();
     }
   }
+
+  onBoardScreenIntents(
+    () => (gameSession.isStarted ? round : null),
+    (intent) => {
+      switch (intent.type) {
+        case "selectClue":
+          if (gameSession.controlPlayerId === intent.voicePrintIdentifier) {
+            activeClue.selectAt(intent.categoryIndex, intent.rowIndex);
+
+            if (activeClue.current) {
+              goto(paths.prize(intent.categoryIndex, intent.rowIndex));
+            }
+          }
+
+          break;
+      }
+    },
+  );
 </script>
 
 {#if round}
@@ -48,12 +62,7 @@
 
 <style>
   .board-screen {
-    display: grid;
-
-    grid-template-rows: 1fr 15cqh;
-
-    gap: 1.5cqh;
-    padding: 1.5cqh 1.5cqw 0;
+    padding: 1.5cqh 1.5cqw 16.5cqh;
 
     height: 100%;
   }
