@@ -10,6 +10,7 @@ export const BUZZ_KEYS = ["a", "l"] as const;
 export const BUZZ_WINDOW_MS = 10000;
 
 /** Minimum confidence required to act on a voice intent classification. */
+export const INTENT_ACCEPTANCE_THRESHOLD = 0.8;
 
 /** Minimum confidence required to reject an utterance as non-actionable. */
 export const INTENT_REJECTION_THRESHOLD = 0.55;
@@ -21,7 +22,8 @@ export const MODELS_BASE_URL = "/models";
 export const MOONSHINE_ARCH = ModelArch.MediumStreaming;
 
 /** Subdirectory under `MODELS_BASE_URL` containing Moonshine model weights. */
-export const MOONSHINE_RESOURCE_PREFIX = "medium-streaming-en/quantized_26_07_30";
+export const MOONSHINE_RESOURCE_PREFIX =
+  "medium-streaming-en/quantized_26_07_30";
 
 /** How long the Prize Interlude Screen shows before the clue appears (ms). */
 export const PRIZE_INTERLUDE_MS = 2000;
