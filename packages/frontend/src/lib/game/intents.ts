@@ -50,12 +50,8 @@ const titleScreenIntentQuery = makeIntentQuery(
 
 function pickConfidentChoice<TKey extends string>(
   choiceAnswer: ChoiceAnswer<TKey>,
-  neither: NoulAnswer,
 ): TKey | null {
-  if (
-    neither.noul >= INTENT_REJECTION_THRESHOLD ||
-    choiceAnswer.confidence < INTENT_ACCEPTANCE_THRESHOLD
-  ) {
+  if (choiceAnswer.confidence < INTENT_ACCEPTANCE_THRESHOLD) {
     return null;
   }
 
@@ -71,6 +67,10 @@ export function onTitleScreenIntents(
       [startCommand, participationChoice, neither],
       { text, voicePrintIdentifier },
     ) => {
+      if (neither.noul >= INTENT_REJECTION_THRESHOLD) {
+        return;
+      }
+
       if (startCommand.noul >= INTENT_ACCEPTANCE_THRESHOLD) {
         return onIntent({
           text,
