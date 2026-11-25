@@ -13,7 +13,7 @@
 
 <CategoryBox>
   <span
-    class="category-title"
+    class="category-text"
     use:fitText={{ max: 15, min: 4, step: 0.5, unit: "cqw" }}
   >
     {@render children?.()}
@@ -21,7 +21,7 @@
 </CategoryBox>
 
 <style>
-  .category-title {
+  .category-text {
     color: var(--white);
     font-family: var(--font-oswald);
     font-size: 15cqw;

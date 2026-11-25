@@ -16,7 +16,7 @@
 
   import { money } from "#lib/util/format.ts";
 
-  import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
+  import CategoryTextBox from "#lib/components/CategoryTextBox.svelte";
 
   let { params }: PageProps = $props();
 
@@ -97,7 +97,7 @@
 
 <div class="answer-screen">
   {#if clue}
-    <CategoryTitleBox>{clue.clue}</CategoryTitleBox>
+    <CategoryTextBox>{clue.clue}</CategoryTextBox>
   {/if}
 </div>
 
