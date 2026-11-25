@@ -1,6 +1,11 @@
 <script lang="ts">
+  import { goto } from "$app/navigation";
+
   import { onTitleScreenIntents } from "#lib/game/intents.ts";
+  import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
+
+  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
@@ -23,6 +28,16 @@
       case "wantsToLeave":
         if (gameSession.getPlayer(intent.voicePrintIdentifier)) {
           gameSession.removePlayer(intent.voicePrintIdentifier);
+        }
+
+        break;
+
+      case "wantsToStart":
+        if (
+          !gameSession.isStarted &&
+          (jeopardyEngine.state?.players.length ?? 0) > 0
+        ) {
+          goto(paths.board());
         }
 
         break;

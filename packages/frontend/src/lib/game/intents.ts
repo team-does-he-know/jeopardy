@@ -13,9 +13,9 @@ import {
 
 import { onVoiceIntent } from "#lib/hooks/voice-intent.ts";
 
-type IntentCallback<TIntent> = (intent: TIntent) => void | Promise<void>;
+type IntentHandler<TIntent> = (intent: TIntent) => void | Promise<void>;
 
-interface BaseIntent<TType extends string> {
+interface VoiceIntentBase<TType extends string> {
   readonly text: string;
 
   readonly type: TType;
@@ -24,12 +24,16 @@ interface BaseIntent<TType extends string> {
 }
 
 export type TitleScreenIntent =
-  | (BaseIntent<"wantsToJoin"> & {
+  | (VoiceIntentBase<"wantsToJoin"> & {
       readonly name: string;
     })
-  | BaseIntent<"wantsToLeave">;
+  | VoiceIntentBase<"wantsToLeave">
+  | VoiceIntentBase<"wantsToStart">;
 
 const titleScreenIntentQuery = makeIntentQuery(
+  noul(
+    "Is the speaker commanding to start or begin the game (ex. 'Let's play Jeopardy!', 'start the game') without introducing themselves?",
+  ),
   choice(
     "What is the speaker expressing about participating? Ignore STT typos, capitalization, or stray articles.",
     {
@@ -59,16 +63,23 @@ function pickConfidentChoice<TKey extends string>(
 }
 
 export function onTitleScreenIntents(
-  onIntent: IntentCallback<TitleScreenIntent>,
+  onIntent: IntentHandler<TitleScreenIntent>,
 ): void {
   onVoiceIntent(
     titleScreenIntentQuery,
-    ([participationChoice, neither], { text, voicePrintIdentifier }) => {
-      const pickedChoice = pickConfidentChoice(participationChoice, neither);
-
-      if (!pickedChoice) {
-        return;
+    (
+      [startCommand, participationChoice, neither],
+      { text, voicePrintIdentifier },
+    ) => {
+      if (startCommand.noul >= INTENT_ACCEPTANCE_THRESHOLD) {
+        return onIntent({
+          text,
+          type: "wantsToStart",
+          voicePrintIdentifier,
+        });
       }
+
+      const pickedChoice = pickConfidentChoice(participationChoice, neither);
 
       switch (pickedChoice) {
         case "wantsToJoin": {
