@@ -102,71 +102,13 @@
       </span>
     </div>
   {/if}
-
-  <div class="middle">
-    {#if answeringId}
-      <form class="answer" onsubmit={submit}>
-        <label for="response" class="who shadowed"
-          >{gameSession.getPlayer(answeringId)?.name ?? ""}, your response:</label
-        >
-        <div class="row">
-          <input
-            id="response"
-            bind:this={input}
-            bind:value={response}
-            disabled={activeClue.judging}
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="What is …?"
-          />
-          <button
-            type="submit"
-            disabled={activeClue.judging || !response.trim()}
-          >
-            {activeClue.judging ? "Judging…" : "Answer"}
-          </button>
-        </div>
-        {#key answeringId}
-          <div
-            class="clock"
-            style="animation-duration: {ANSWER_TIME_MS}ms"
-            class:paused={activeClue.judging}
-          ></div>
-        {/key}
-      </form>
-    {:else if phase === "buzzersOpen"}
-      <div class="open">
-        {#if feedback && !feedback.correct}
-          <p class="feedback wrong shadowed">
-            ✗ {gameSession.getPlayer(feedback.playerId)?.name ?? ""}: {feedback.response
-              ? `“${feedback.response}”`
-              : "out of time"}
-            {#if feedback.notAQuestion}<small>(phrase it as a question!)</small
-              >{/if}
-            · −{money(clue?.value)}
-          </p>
-        {/if}
-        <p class="hint shadowed">
-          Buzz in! {BUZZ_KEYS.map((k) => k.toUpperCase()).join(" / ")}
-        </p>
-        {#key active?.attemptedBy.length}
-          <div
-            class="clock"
-            style="animation-duration: {BUZZ_WINDOW_MS}ms"
-          ></div>
-        {/key}
-      </div>
-    {/if}
-  </div>
 </section>
 
 <style>
   .screen {
     height: 100%;
     display: grid;
-    grid-template-rows: 1fr auto;
     padding: 5cqh 7cqw 16.5cqh;
-    gap: 2cqh;
   }
 
   .clue {
@@ -184,103 +126,5 @@
     font-weight: 700;
     color: var(--white);
     text-shadow: 0.08em 0.08em 0 #000;
-  }
-
-  .middle {
-    min-height: 13cqh;
-    display: grid;
-    align-items: center;
-  }
-
-  .answer,
-  .open {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.2cqh;
-  }
-
-  .who {
-    font-family: var(--clue);
-    font-size: 2.8cqh;
-    color: var(--gold);
-  }
-
-  .row {
-    display: flex;
-    gap: 1cqw;
-  }
-
-  .row input {
-    width: 52cqw;
-    padding: 1.2cqh 1.4cqw;
-    font-family: var(--clue);
-    font-size: 3.4cqh;
-    color: var(--white);
-    background: var(--jeopardy-navy);
-    border: 0.4cqh solid var(--gold);
-    outline: none;
-  }
-
-  .row button {
-    padding: 0 2.4cqw;
-    font-family: var(--display);
-    font-size: 3.2cqh;
-    letter-spacing: 0.06em;
-    color: var(--jeopardy-navy);
-    background: var(--gold);
-    border: 0.4cqh solid #000;
-    box-shadow: 0.4cqh 0.4cqh 0 #000;
-  }
-
-  .row button:disabled {
-    opacity: 0.45;
-    cursor: default;
-  }
-
-  .hint {
-    margin: 0;
-    font-family: var(--display);
-    font-size: 4.4cqh;
-    letter-spacing: 0.05em;
-    color: var(--gold);
-  }
-
-  .feedback {
-    margin: 0;
-    font-family: var(--clue);
-    font-size: 2.6cqh;
-  }
-
-  .feedback small {
-    font-size: 0.85em;
-    opacity: 0.85;
-  }
-
-  .wrong {
-    color: #ffb4b4;
-  }
-
-  .clock {
-    width: 52cqw;
-    height: 0.8cqh;
-    background: var(--gold);
-    transform-origin: left;
-    animation-name: countdown;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
-  }
-
-  .clock.paused {
-    animation-play-state: paused;
-  }
-
-  @keyframes countdown {
-    from {
-      transform: scaleX(1);
-    }
-    to {
-      transform: scaleX(0);
-    }
   }
 </style>
