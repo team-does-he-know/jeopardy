@@ -25,9 +25,9 @@
   .category-box {
     --manhattan-distance: calc(var(--columns) - 1 - var(--column) + var(--row));
     --reveal-delay: calc(
-      var(--reveal-base-delay) + min(1, var(--manhattan-distance)) *
-        var(--pull-back-delay, 0s) + var(--manhattan-distance) *
-        var(--reveal-stagger)
+      var(--intro-delay, 0s) + var(--reveal-base-delay) +
+        min(1, var(--manhattan-distance)) * var(--pull-back-delay, 0s) +
+        var(--manhattan-distance) * var(--reveal-stagger)
     );
 
     display: flex;
@@ -67,12 +67,33 @@
 
     width: 100%;
     height: 100%;
+  }
 
-    opacity: var(--cell-opacity, 1);
+  :global(.category-grid-inner-wrapper.animate) .box-content {
+    animation:
+      reveal-opacity var(--duration-slow-1) var(--ease-out-3) var(--reveal-delay)
+        both,
+      reveal-scale var(--duration-slow-1) var(--ease-spring-3) var(--reveal-delay)
+        both;
+  }
 
-    transform: scale(var(--cell-scale, 1));
-    transition:
-      opacity var(--duration-slow-1) var(--ease-out-3) var(--reveal-delay),
-      transform var(--duration-slow-1) var(--ease-spring-3) var(--reveal-delay);
+  @keyframes reveal-opacity {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes reveal-scale {
+    from {
+      transform: scale(0.75);
+    }
+
+    to {
+      transform: scale(1);
+    }
   }
 </style>

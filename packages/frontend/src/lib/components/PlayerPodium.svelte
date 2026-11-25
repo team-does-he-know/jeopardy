@@ -105,12 +105,12 @@
     box-shadow: 0 calc(var(--size-fluid-1) * -0.5) var(--size-fluid-2)
       var(--podium-glow);
 
+    transform: scale(1);
     transform-origin: bottom center;
     transition:
       --podium-glow var(--podium-duration) var(--ease-2),
       --podium-outline var(--podium-duration) var(--ease-2),
       filter var(--podium-duration) var(--podium-ease),
-      height var(--podium-duration) var(--podium-ease),
       opacity var(--podium-duration) var(--podium-ease),
       transform var(--podium-duration) var(--podium-ease);
 
@@ -118,10 +118,10 @@
       --podium-glow: lch(from var(--amber-5) l c h / 25%);
       --podium-outline: var(--amber-5);
 
-      height: 100%;
-
       box-shadow: 0 calc(var(--size-fluid-1) * -0.5) var(--size-fluid-3)
         var(--podium-glow);
+
+      transform: scale(1.11);
 
       .light {
         background-color: var(--white);
@@ -133,12 +133,10 @@
     }
 
     &[data-state="inactive"] {
-      height: 78%;
-
       opacity: 0.58;
       filter: brightness(0.78);
 
-      transform: scale(0.95);
+      transform: scale(0.82);
     }
 
     &.blink-correct {

@@ -1,6 +1,10 @@
 import { onMount } from "svelte";
 
-import type { IntentQuery, UtteranceEvent } from "@jeopardy/recognition-sdk";
+import type {
+  StateInput,
+  SystemOneRequest,
+  UtteranceEvent,
+} from "@jeopardy/recognition-sdk";
 
 import { typeSafeClient } from "#lib/services/type-safe-client.ts";
 import { voiceTracker } from "#lib/services/voice-tracker.ts";
@@ -16,8 +20,13 @@ export type VoiceIntentCallback<TItems extends unknown[]> = (
   utterance: IdentifiedUtteranceEvent,
 ) => void | Promise<void>;
 
+export type VoiceIntentQuery<TItems extends unknown[]> = (
+  state: StateInput,
+  model?: string,
+) => SystemOneRequest<TItems> | null;
+
 export function onVoiceIntent<TItems extends unknown[]>(
-  query: IntentQuery<TItems>,
+  query: VoiceIntentQuery<TItems>,
   onVoiceIntent: VoiceIntentCallback<TItems>,
 ): void {
   onMount(() => {
@@ -30,8 +39,14 @@ export function onVoiceIntent<TItems extends unknown[]>(
         return;
       }
 
+      const request = query(text);
+
+      if (!request) {
+        return;
+      }
+
       try {
-        const answers = await typeSafeClient.systemOne(query(text));
+        const answers = await typeSafeClient.systemOne(request);
 
         if (isDisposed) {
           return;

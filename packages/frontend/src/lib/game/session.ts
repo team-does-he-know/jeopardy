@@ -1,25 +1,45 @@
-import type { Player, PlayerInput, Standing } from "@jeopardy/game-engine";
+import type {
+  Player,
+  PlayerInput,
+  Round,
+  Standing,
+} from "@jeopardy/game-engine";
 
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+
+import { pickElement } from "#lib/util/random.ts";
+import type { DeepReadonly } from "#lib/util/types.ts";
 
 import { pickRandomBoard } from "./board.ts";
 import { activeClue } from "./clue.svelte.ts";
 
 export const gameSession = {
+  get controlPlayerId(): string | null {
+    const { state } = jeopardyEngine;
+
+    return state?.controlPlayerId ?? null;
+  },
+
+  get currentRound(): DeepReadonly<Round> | null {
+    const { state } = jeopardyEngine;
+
+    return state?.rounds[state.roundIndex] ?? null;
+  },
+
   get isGameOver(): boolean {
-    return (
-      jeopardyEngine.state?.phase === "gameOver" && activeClue.current === null
-    );
+    const { state } = jeopardyEngine;
+
+    return state?.phase === "gameOver" && activeClue.current === null;
   },
 
   get isStarted(): boolean {
-    return (
-      jeopardyEngine.state !== null && jeopardyEngine.state.phase !== "lobby"
-    );
+    const { state } = jeopardyEngine;
+
+    return state !== null && state.phase !== "lobby";
   },
 
   addPlayer(player: Readonly<PlayerInput>): Readonly<Player> {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine) {
       throw new Error(
@@ -36,26 +56,28 @@ export const gameSession = {
   },
 
   getPlayer(playerId?: string | null): Readonly<Player> | null {
+    const { state } = jeopardyEngine;
+
     if (!playerId) {
       return null;
     }
 
-    return (
-      jeopardyEngine.state?.players.find((player) => player.id === playerId) ??
-      null
-    );
+    return state?.players.find((player) => player.id === playerId) ?? null;
   },
 
   getStandings(): readonly Readonly<Standing>[] {
-    if (!jeopardyEngine.state || !jeopardyEngine.instance) {
+    const { instance: engine } = jeopardyEngine;
+    const { state } = jeopardyEngine;
+
+    if (!engine || !state) {
       return [];
     }
 
-    return jeopardyEngine.instance.getStandings();
+    return engine.getStandings();
   },
 
   removePlayer(playerId: string): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine) {
       throw new Error(
@@ -72,13 +94,20 @@ export const gameSession = {
   },
 
   start(firstControlPlayerId?: string): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
+    const { state } = jeopardyEngine;
 
     if (!engine) {
       throw new Error(
         "bad dispatch to 'gameSession.start' (session is not initialized)",
       );
     }
+
+    const players = state?.players ?? [];
+
+    firstControlPlayerId =
+      firstControlPlayerId ??
+      (players.length > 0 ? pickElement(players).id : undefined);
 
     engine.start(firstControlPlayerId);
   },
