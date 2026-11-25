@@ -39,7 +39,7 @@ export const jeopardyEngine = {
 
   initialize(
     data: GameData,
-    players: readonly Readonly<PlayerInput>[],
+    players: readonly Readonly<PlayerInput>[] = [],
     options?: Readonly<EngineOptions>,
   ): JeopardyEngine {
     const engine = new JeopardyEngine(data, [...players], options);

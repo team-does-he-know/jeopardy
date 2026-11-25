@@ -35,7 +35,7 @@
   const state = $derived.by<PodiumState>(() => {
     const controlPlayerId = jeopardyEngine.state?.controlPlayerId;
 
-    if (gameSession.isGameOver() || !controlPlayerId) {
+    if (gameSession.isGameOver || !controlPlayerId) {
       return PodiumState.STATE_NEUTRAL;
     }
 

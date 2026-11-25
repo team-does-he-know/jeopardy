@@ -1,6 +1,6 @@
 import { makeResourceLoader } from "@jeopardy/recognition-sdk";
 
-const MODELS_BASE_URL = "/models";
+import { MODELS_BASE_URL } from "#lib/config.ts";
 
 export async function preloadResources(
   resources: readonly string[],

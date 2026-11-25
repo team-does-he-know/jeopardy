@@ -1,0 +1,1 @@
+export { extractEntityName } from "./entity";

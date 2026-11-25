@@ -13,7 +13,6 @@
   import CategoryGrid from "#lib/components/CategoryGrid.svelte";
   import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
   import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
-  import PlayerPodiums from "#lib/components/PlayerPodiums.svelte";
 
   // Look up the board and the players from state.
   const round = $derived(jeopardyEngine.state?.rounds[0] ?? null);
@@ -90,8 +89,6 @@
     {/if}
   </div>
 {/if}
-
-<PlayerPodiums />
 
 <style>
   .board-screen {

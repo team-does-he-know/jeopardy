@@ -5,9 +5,9 @@ import {
   type ChoiceAnswer,
 } from "@jeopardy/recognition-sdk";
 
-import { typeSafeClient } from "#lib/services/type-safe-client.ts";
+import { USE_MODEL_JUDGE } from "#lib/config.ts";
 
-import { USE_MODEL_JUDGE } from "./config.ts";
+import { typeSafeClient } from "#lib/services/type-safe-client.ts";
 
 export interface Judgment {
   readonly correct: boolean;

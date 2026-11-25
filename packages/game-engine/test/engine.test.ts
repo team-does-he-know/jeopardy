@@ -240,3 +240,125 @@ test("onAny receives all events and works on restored engines", () => {
   assert.ok(restoredSeen.includes("buzzedIn"));
   assert.ok(restoredSeen.includes("phaseChanged"));
 });
+
+test("lobby phase: starts empty, manages players, and starts game", () => {
+  const defaultEngine = new JeopardyEngine(tiny);
+  assert.equal(defaultEngine.phase, "lobby");
+  assert.equal(defaultEngine.players.length, 0);
+  assert.equal(defaultEngine.controlPlayerId, null);
+
+  const emptyEngine = new JeopardyEngine(tiny, [], { rng: createRng(7) });
+  assert.equal(emptyEngine.phase, "lobby");
+  assert.equal(emptyEngine.players.length, 0);
+  assert.equal(emptyEngine.controlPlayerId, null);
+  assert.throws(
+    () => emptyEngine.start(),
+    (e: unknown) => e instanceof GameError && e.code === "INVALID_PLAYERS",
+  );
+  assert.throws(
+    () => emptyEngine.selectClue("a", "r0c0q0"),
+    (e: unknown) => e instanceof GameError && e.code === "WRONG_PHASE",
+  );
+
+  const addedIds: string[] = [];
+  const removedIds: string[] = [];
+  const anyEvents: string[] = [];
+  emptyEngine.on("playerAdded", ({ player }) => addedIds.push(player.id));
+  emptyEngine.on("playerRemoved", ({ playerId }) => removedIds.push(playerId));
+  emptyEngine.onAny((event) => anyEvents.push(event));
+
+  assert.throws(
+    () => emptyEngine.addPlayer({ id: "", name: "Alice" }),
+    (e: unknown) => e instanceof GameError && e.code === "INVALID_PLAYERS",
+  );
+  assert.throws(
+    () => emptyEngine.addPlayer({ id: "a", name: "" }),
+    (e: unknown) => e instanceof GameError && e.code === "INVALID_PLAYERS",
+  );
+
+  const alice = emptyEngine.addPlayer({ id: "a", name: "Alice" });
+  assert.equal(alice.id, "a");
+  assert.equal(alice.score, 0);
+  emptyEngine.addPlayer({ id: "b", name: "Bob", score: 100 });
+  assert.throws(
+    () => emptyEngine.addPlayer({ id: "a", name: "Duplicate" }),
+    (e: unknown) => e instanceof GameError && e.code === "INVALID_PLAYERS",
+  );
+  assert.deepEqual(addedIds, ["a", "b"]);
+  assert.deepEqual(
+    emptyEngine.players.map((p) => p.id),
+    ["a", "b"],
+  );
+
+  assert.throws(
+    () => emptyEngine.removePlayer("missing"),
+    (e: unknown) => e instanceof GameError && e.code === "UNKNOWN_PLAYER",
+  );
+  emptyEngine.removePlayer("a");
+  assert.deepEqual(removedIds, ["a"]);
+  assert.deepEqual(
+    emptyEngine.players.map((p) => p.id),
+    ["b"],
+  );
+  assert.ok(anyEvents.includes("playerAdded"));
+  assert.ok(anyEvents.includes("playerRemoved"));
+
+  emptyEngine.addPlayer({ id: "c", name: "Carmen" });
+
+  assert.throws(
+    () => emptyEngine.start("missing"),
+    (e: unknown) => e instanceof GameError && e.code === "UNKNOWN_PLAYER",
+  );
+
+  const lifecycle: string[] = [];
+  emptyEngine.on("phaseChanged", ({ from, to }) => lifecycle.push(`phase:${from}->${to}`));
+  emptyEngine.on("controlChanged", ({ playerId }) => lifecycle.push(`control:${playerId}`));
+  emptyEngine.on("gameStarted", ({ players: ids, controlPlayerId }) =>
+    lifecycle.push(`started:${ids.join(",")}:${controlPlayerId}`),
+  );
+
+  emptyEngine.start("c");
+  assert.equal(emptyEngine.phase, "selecting");
+  assert.equal(emptyEngine.controlPlayerId, "c");
+  assert.deepEqual(lifecycle, ["phase:lobby->selecting", "control:c", "started:b,c:c"]);
+
+  assert.throws(
+    () => emptyEngine.addPlayer({ id: "d", name: "Dan" }),
+    (e: unknown) => e instanceof GameError && e.code === "WRONG_PHASE",
+  );
+  assert.throws(
+    () => emptyEngine.removePlayer("b"),
+    (e: unknown) => e instanceof GameError && e.code === "WRONG_PHASE",
+  );
+  assert.throws(
+    () => emptyEngine.start(),
+    (e: unknown) => e instanceof GameError && e.code === "WRONG_PHASE",
+  );
+
+  emptyEngine.selectClueAt("c", 0, 0);
+  assert.equal(emptyEngine.phase, "reading");
+
+  // Constructor options.firstControlPlayerId also applies when starting from lobby.
+  const optedEngine = new JeopardyEngine(tiny, [], { firstControlPlayerId: "b" });
+  optedEngine.addPlayer({ id: "a", name: "Alice" });
+  optedEngine.addPlayer({ id: "b", name: "Bob" });
+  optedEngine.start();
+  assert.equal(optedEngine.controlPlayerId, "b");
+});
+
+test("lobby snapshot round-trips through JSON and can still add players and start", () => {
+  const engine = new JeopardyEngine(tiny, [], { rng: createRng(7) });
+  engine.addPlayer({ id: "a", name: "Alice" });
+
+  const json = JSON.stringify(engine.getState());
+  const restored = JeopardyEngine.fromState(JSON.parse(json));
+  assert.equal(restored.phase, "lobby");
+  assert.equal(restored.controlPlayerId, null);
+
+  restored.addPlayer({ id: "b", name: "Bob" });
+  restored.start();
+  assert.equal(restored.phase, "selecting");
+  assert.equal(restored.controlPlayerId, "a");
+  restored.selectClueAt("a", 0, 0);
+  assert.equal(restored.phase, "reading");
+});

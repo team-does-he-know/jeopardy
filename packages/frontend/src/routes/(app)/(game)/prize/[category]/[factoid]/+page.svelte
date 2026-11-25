@@ -5,10 +5,11 @@
 
   import { goto } from "$app/navigation";
 
+  import { PRIZE_INTERLUDE_MS } from "#lib/config.ts";
+
   import { fitText } from "#lib/actions/fit-text.ts";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
-  import { PRIZE_INTERLUDE_MS } from "#lib/game/config.ts";
   import { paths } from "#lib/game/paths.ts";
 
   import { money } from "#lib/util/format.ts";

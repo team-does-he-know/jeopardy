@@ -1,13 +1,16 @@
 import type { VoiceTrackerOptions } from "@jeopardy/recognition-sdk";
-import { makeVoiceTracker, ModelArch } from "@jeopardy/recognition-sdk";
+import { makeVoiceTracker } from "@jeopardy/recognition-sdk";
+
+import {
+  MOONSHINE_ARCH,
+  MOONSHINE_RESOURCE_PREFIX,
+  SHERPA_MODEL_RESOURCE,
+  VOICE_TRACKER_MINIMUM_SPEAKER_DURATION_MS,
+  VOICE_TRACKER_SPEAKER_MATCH_THRESHOLD,
+} from "#lib/config.ts";
 
 import { resourceLoader } from "#lib/services/resources.ts";
 import { voicePrintRegistry } from "#lib/services/voice-print-registry.ts";
-
-const MOONSHINE_RESOURCE_PREFIX = "medium-streaming-en/quantized_26_07_30";
-
-const SHERPA_MODEL_RESOURCE =
-  "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx";
 
 const MOONSHINE_STREAMING_FILES = [
   "adapter.ort",
@@ -27,12 +30,12 @@ export const VOICE_TRACKER_RESOURCES = [
 ] as const;
 
 const voiceTrackerOptions = {
-  minimumSpeakerDurationMilliseconds: 1000,
-  moonshineArch: ModelArch.MediumStreaming,
+  minimumSpeakerDurationMilliseconds: VOICE_TRACKER_MINIMUM_SPEAKER_DURATION_MS,
+  moonshineArch: MOONSHINE_ARCH,
   moonshineResourcePrefix: MOONSHINE_RESOURCE_PREFIX,
   resourceLoader,
   sherpaModelResource: SHERPA_MODEL_RESOURCE,
-  speakerMatchThreshold: 0.55,
+  speakerMatchThreshold: VOICE_TRACKER_SPEAKER_MATCH_THRESHOLD,
   voicePrintRegistry,
 } as const satisfies VoiceTrackerOptions;
 

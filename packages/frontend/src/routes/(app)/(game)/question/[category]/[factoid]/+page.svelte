@@ -3,10 +3,11 @@
 
   import { goto } from "$app/navigation";
 
+  import { QUESTION_DISPLAY_MS } from "#lib/config.ts";
+
   import { fitText } from "#lib/actions/fit-text.ts";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
-  import { QUESTION_DISPLAY_MS } from "#lib/game/config.ts";
   import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
 

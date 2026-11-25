@@ -4,13 +4,10 @@
   import { onMount, tick } from "svelte";
   import { goto } from "$app/navigation";
 
+  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/config.ts";
+
   import { fitText } from "#lib/actions/fit-text.ts";
 
-  import {
-    ANSWER_TIME_MS,
-    BUZZ_KEYS,
-    BUZZ_WINDOW_MS,
-  } from "#lib/game/config.ts";
   import { paths } from "#lib/game/paths.ts";
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { gameSession } from "#lib/game/session.ts";

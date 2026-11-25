@@ -83,6 +83,8 @@ export interface EngineOptions {
 // ---------------------------------------------------------------------------
 
 export type Phase =
+  /** Waiting for players to join before starting the game. */
+  | "lobby"
   /** Controlling player picks a clue. */
   | "selecting"
   /** Clue is revealed and being read; buzzing now causes a lockout. */
@@ -176,7 +178,7 @@ export interface GameState {
   rounds: Round[];
   final: FinalClue | null;
   players: Player[];
-  controlPlayerId: string;
+  controlPlayerId: string | null;
   activeClue: ActiveClue | null;
   finalEntries: FinalEntry[];
   history: HistoryEntry[];
@@ -212,6 +214,9 @@ export interface Standing {
 }
 
 export interface EngineEvents {
+  playerAdded: { player: Player };
+  playerRemoved: { playerId: string };
+  gameStarted: { players: string[]; controlPlayerId: string };
   phaseChanged: { from: Phase; to: Phase };
   clueSelected: { clue: Clue; playerId: string };
   dailyDouble: { clue: Clue; playerId: string; minWager: number; maxWager: number };

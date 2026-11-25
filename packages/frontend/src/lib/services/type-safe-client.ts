@@ -1,7 +1,11 @@
 import { makeTypeSafeClient } from "@jeopardy/recognition-sdk";
 
-const BASE_URL = "http://localhost:1234";
+import {
+  TYPE_SAFE_CLIENT_BASE_URL,
+  TYPE_SAFE_CLIENT_MODEL,
+} from "#lib/config.ts";
 
-const CLIENT_MODEL = "clef-flash-pollard";
-
-export const typeSafeClient = makeTypeSafeClient(BASE_URL, CLIENT_MODEL);
+export const typeSafeClient = makeTypeSafeClient(
+  TYPE_SAFE_CLIENT_BASE_URL,
+  TYPE_SAFE_CLIENT_MODEL,
+);

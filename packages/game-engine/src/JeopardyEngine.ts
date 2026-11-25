@@ -18,7 +18,8 @@ import type {
   Standing,
 } from "./types.js";
 
-type ResolvedOptions = Required<Omit<EngineOptions, "firstControlPlayerId">>;
+type ResolvedOptions = Required<Omit<EngineOptions, "firstControlPlayerId">> &
+  Pick<EngineOptions, "firstControlPlayerId">;
 
 /**
  * Headless Jeopardy! game engine.
@@ -38,36 +39,31 @@ export class JeopardyEngine extends TypedEmitter<EngineEvents> {
   private state: GameState;
   private readonly opts: ResolvedOptions;
 
-  constructor(data: GameData, players: PlayerInput[], options: EngineOptions = {}) {
+  constructor(data: GameData, players: PlayerInput[] = [], options: EngineOptions = {}) {
     super();
     this.opts = resolveOptions(options);
-    validatePlayers(players);
-
-    const { rounds, final } = buildBoard(data, this.opts.rng);
-    const control = options.firstControlPlayerId ?? players[0]!.id;
-    if (!players.some((p) => p.id === control)) {
-      throw new GameError("UNKNOWN_PLAYER", `firstControlPlayerId "${control}" is not a player.`);
+    if (!Array.isArray(players)) {
+      throw new GameError("INVALID_PLAYERS", "Players must be an array.");
     }
 
+    const { rounds, final } = buildBoard(data, this.opts.rng);
+
     this.state = {
-      phase: "selecting",
+      phase: "lobby",
       roundIndex: 0,
       rounds,
       final,
-      players: players.map((p) => ({
-        id: p.id,
-        name: p.name,
-        score: p.score ?? 0,
-        lockedUntil: 0,
-        correct: 0,
-        incorrect: 0,
-      })),
-      controlPlayerId: control,
+      players: [],
+      controlPlayerId: null,
       activeClue: null,
       finalEntries: [],
       history: [],
     };
-    this.record("gameStarted", { players: players.map((p) => p.id) });
+
+    if (players.length > 0) {
+      this.state.players = players.map(createPlayer);
+      this.start();
+    }
   }
 
   /** Restore an engine from a previously saved getState() snapshot. */
@@ -104,7 +100,7 @@ export class JeopardyEngine extends TypedEmitter<EngineEvents> {
     return this.state.players;
   }
 
-  get controlPlayerId(): string {
+  get controlPlayerId(): string | null {
     return this.state.controlPlayerId;
   }
 
@@ -171,6 +167,53 @@ export class JeopardyEngine extends TypedEmitter<EngineEvents> {
 
   isGameOver(): boolean {
     return this.state.phase === "gameOver";
+  }
+
+  // =========================================================================
+  // Lobby
+  // =========================================================================
+
+  /** Register a player before the game starts. */
+  addPlayer(input: Readonly<PlayerInput>): Readonly<Player> {
+    this.requirePhase("lobby");
+    assertValidPlayer(input, new Set(this.state.players.map((p) => p.id)));
+
+    const player = createPlayer(input);
+    this.state.players.push(player);
+    this.record("playerAdded", { playerId: player.id, name: player.name });
+    this.emit("playerAdded", { player: { ...player } });
+    return { ...player };
+  }
+
+  /** Remove a player before the game starts. */
+  removePlayer(playerId: string): void {
+    this.requirePhase("lobby");
+    const index = this.seat(playerId);
+    if (index === -1) {
+      throw new GameError("UNKNOWN_PLAYER", `Unknown player "${playerId}".`);
+    }
+
+    this.state.players.splice(index, 1);
+    this.record("playerRemoved", { playerId });
+    this.emit("playerRemoved", { playerId });
+  }
+
+  /** Lock in the roster and begin the first round from the lobby. */
+  start(firstControlPlayerId?: string): void {
+    this.requirePhase("lobby");
+    validatePlayers(this.state.players);
+
+    const control = resolveControlPlayerId(
+      this.state.players,
+      firstControlPlayerId ?? this.opts.firstControlPlayerId,
+    );
+    const playerIds = this.state.players.map((p) => p.id);
+
+    this.state.controlPlayerId = control;
+    this.record("gameStarted", { players: playerIds });
+    this.setPhase("selecting");
+    this.emit("controlChanged", { playerId: control });
+    this.emit("gameStarted", { players: playerIds, controlPlayerId: control });
   }
 
   // =========================================================================
@@ -628,17 +671,48 @@ function resolveOptions(o: EngineOptions): ResolvedOptions {
     earlyBuzzLockoutMs: o.earlyBuzzLockoutMs ?? 250,
     minDailyDoubleWager: o.minDailyDoubleWager ?? 5,
     answerTolerance: o.answerTolerance ?? 0.2,
+    firstControlPlayerId: o.firstControlPlayerId,
   };
 }
 
-function validatePlayers(players: PlayerInput[]): void {
+function createPlayer(p: Readonly<PlayerInput>): Player {
+  return {
+    id: p.id,
+    name: p.name,
+    score: p.score ?? 0,
+    lockedUntil: 0,
+    correct: 0,
+    incorrect: 0,
+  };
+}
+
+function assertValidPlayer(player: Readonly<PlayerInput>, seenIds: ReadonlySet<string>): void {
+  if (!player.id || !player.name) {
+    throw new GameError("INVALID_PLAYERS", "Every player needs an id and a name.");
+  }
+  if (seenIds.has(player.id)) {
+    throw new GameError("INVALID_PLAYERS", `Duplicate player id "${player.id}".`);
+  }
+}
+
+function resolveControlPlayerId(
+  players: readonly { id: string }[],
+  preferredId?: string,
+): string {
+  const control = preferredId ?? players[0]!.id;
+  if (!players.some((p) => p.id === control)) {
+    throw new GameError("UNKNOWN_PLAYER", `firstControlPlayerId "${control}" is not a player.`);
+  }
+  return control;
+}
+
+function validatePlayers(players: readonly Readonly<PlayerInput>[]): void {
   if (!Array.isArray(players) || players.length < 1) {
     throw new GameError("INVALID_PLAYERS", "At least one player is required.");
   }
   const ids = new Set<string>();
   for (const p of players) {
-    if (!p.id || !p.name) throw new GameError("INVALID_PLAYERS", "Every player needs an id and a name.");
-    if (ids.has(p.id)) throw new GameError("INVALID_PLAYERS", `Duplicate player id "${p.id}".`);
+    assertValidPlayer(p, ids);
     ids.add(p.id);
   }
 }
