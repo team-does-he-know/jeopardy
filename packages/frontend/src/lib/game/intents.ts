@@ -40,7 +40,7 @@ const titleScreenIntentQuery = makeIntentQuery(
     },
   ),
   noul(
-    "Casual chatter, an intro without asking to play, asking to play without giving a name, a third-person remark, or unrelated speech.",
+    "Is this unrelated chatter, a third-person remark, or an incomplete request missing either a name or a clear desire to join or leave?",
   ),
 );
 
