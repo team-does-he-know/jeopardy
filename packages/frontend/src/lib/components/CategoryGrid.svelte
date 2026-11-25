@@ -7,7 +7,6 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { onMount } from "svelte";
 
   interface Props {
     readonly animate?: boolean;
@@ -17,42 +16,24 @@
     readonly onPullBackEnd?: () => void;
   }
 
-  let { animate = true, children, onPullBackEnd }: Props = $props();
-  let columnIndex = 0;
+  const { animate = true, children, onPullBackEnd }: Props = $props();
 
-  let pullBack = $state(false);
+  let columnIndex = 0;
 
   setGridContext(() => columnIndex++);
 
-  function handleTransitionEnd(event: TransitionEvent): void {
-    if (
-      pullBack &&
-      event.target === event.currentTarget &&
-      event.propertyName === "transform"
-    ) {
+  function handleAnimationEnd(event: AnimationEvent): void {
+    if (animate && event.target === event.currentTarget) {
       onPullBackEnd?.();
     }
   }
-
-  onMount(() => {
-    if (!animate) {
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      pullBack = true;
-    }, 500);
-
-    return () => clearTimeout(timeout);
-  });
 </script>
 
 <div class="category-grid">
   <div
     class="category-grid-inner-wrapper"
-    class:pull-back={pullBack}
     class:animate
-    ontransitionend={handleTransitionEnd}
+    onanimationend={handleAnimationEnd}
   >
     {@render children?.()}
   </div>
@@ -74,9 +55,8 @@
 
   .category-grid-inner-wrapper {
     --board-gap: 0.75cqw;
-    --cell-opacity: 1;
-    --cell-scale: 1;
     --columns: 6;
+    --intro-delay: 500ms;
     --pull-back-delay: var(--duration-deliberate-1);
     --rows: 6;
     --reveal-base-delay: var(--duration-quick-2);
@@ -112,18 +92,19 @@
 
     transform-origin: calc(100% - var(--zoom-inset-x)) var(--zoom-inset-y);
 
-    &.animate:not(.pull-back) {
-      --cell-opacity: 0;
-      --cell-scale: 0.75;
+    &.animate {
+      animation: pull-back var(--duration-deliberate-2) var(--ease-expo-out)
+        calc(var(--intro-delay) + var(--pull-back-delay)) both;
+    }
+  }
 
+  @keyframes pull-back {
+    from {
       transform: scale(var(--zoom-scale-x), var(--zoom-scale-y));
     }
 
-    &.pull-back {
+    to {
       transform: scale(1);
-
-      transition: transform var(--duration-deliberate-2) var(--ease-expo-out)
-        var(--pull-back-delay);
     }
   }
 </style>
