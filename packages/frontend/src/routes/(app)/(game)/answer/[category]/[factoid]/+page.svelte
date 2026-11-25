@@ -1,21 +1,16 @@
 <script lang="ts">
   import type { PageProps } from "./$types";
 
-  import { onMount, tick } from "svelte";
+  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
 
   import { ANSWER_TIME_MS, BUZZ_WINDOW_MS } from "#lib/config.ts";
 
-  import { fitText } from "#lib/actions/fit-text.ts";
-
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { onAnswerScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
-  import { gameSession } from "#lib/game/session.ts";
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
-
-  import { money } from "#lib/util/format.ts";
 
   import CategoryTextBox from "#lib/components/CategoryTextBox.svelte";
 
@@ -27,12 +22,10 @@
   const phase = $derived(jeopardyEngine.state?.phase ?? null);
   const active = $derived(jeopardyEngine.state?.activeClue ?? null);
   const answeringId = $derived(active?.answeringPlayerId ?? null);
-  const feedback = $derived(activeClue.attempts.at(-1) ?? null);
 
   let ready = $state(false);
   let leaving = false;
   let response = $state("");
-  let input = $state<HTMLInputElement | null>(null);
 
   onMount(() => {
     activeClue.openBuzzers(); // opens the buzzers (no-op if already open)
@@ -62,14 +55,6 @@
     ) {
       leaving = true;
       goto(paths.question(category, factoid));
-    }
-  });
-
-  // Put the cursor in the answer box for whoever buzzed in.
-  $effect(() => {
-    if (answeringId) {
-      response = "";
-      tick().then(() => input?.focus());
     }
   });
 
