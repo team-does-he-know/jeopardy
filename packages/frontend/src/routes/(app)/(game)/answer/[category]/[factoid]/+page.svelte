@@ -78,8 +78,13 @@
     (intent) => {
       switch (intent.type) {
         case "correctAnswer":
+        case "incorrectAnswer":
           if (answeringId === intent.voicePrintIdentifier) {
-            activeClue.ruleAnswer(answeringId, true, intent.text);
+            activeClue.ruleAnswer(
+              answeringId,
+              intent.type === "correctAnswer",
+              intent.text,
+            );
           }
 
           break;
