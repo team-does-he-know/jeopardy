@@ -10,7 +10,8 @@
   let { children }: LayoutProps = $props();
 
   function routeName(id: string): string {
-    const stripped = id.replace(/\/\([^)]+\)/g, "") || "/";
+    const stripped =
+      id.replace(/\/\([^)]+\)/g, "").replace(/\/\[[^\]]+\]/g, "") || "/";
 
     return stripped === "/" ? "root" : stripped.slice(1).replaceAll("/", "-");
   }
