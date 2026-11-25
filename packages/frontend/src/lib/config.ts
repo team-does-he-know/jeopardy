@@ -25,9 +25,6 @@ export const MOONSHINE_ARCH = ModelArch.MediumStreaming;
 export const MOONSHINE_RESOURCE_PREFIX =
   "medium-streaming-en/quantized_26_07_30";
 
-/** How long the Prize Interlude Screen shows before the clue appears (ms). */
-export const PRIZE_INTERLUDE_MS = 2000;
-
 /** How long the Question Display Screen shows before returning to the board (ms). */
 export const QUESTION_DISPLAY_MS = 5000;
 

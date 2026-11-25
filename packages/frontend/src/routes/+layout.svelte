@@ -5,6 +5,8 @@
 
   import { onNavigate } from "$app/navigation";
 
+  import { trackViewTransition } from "#lib/hooks/view-transition.ts";
+
   import favicon from "#lib/assets/favicon.svg";
 
   let { children }: LayoutProps = $props();
@@ -30,7 +32,7 @@
       types.push(`to-${routeName(to.route.id)}`);
     }
 
-    document.startViewTransition({
+    const transition = document.startViewTransition({
       types,
 
       async update() {
@@ -39,6 +41,8 @@
         await navigation.complete;
       },
     });
+
+    trackViewTransition(transition);
 
     return promise;
   });
