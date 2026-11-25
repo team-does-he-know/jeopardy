@@ -90,6 +90,10 @@
           }
 
           break;
+
+        case "wantsToPass":
+          activeClue.pass(intent.voicePrintIdentifier);
+          break;
       }
     },
   );
