@@ -42,4 +42,36 @@
 
     height: 100%;
   }
+
+  :global(:root:active-view-transition-type(to-prize)) .prize-screen {
+    view-transition-name: selected-prize;
+  }
+
+  :global(
+    :root:active-view-transition-type(to-prize)::view-transition-group(
+      selected-prize
+    )
+  ) {
+    animation-duration: var(--duration-deliberate-2);
+    animation-timing-function: var(--ease-expo-out);
+  }
+
+  :global(
+    :root:active-view-transition-type(to-prize)::view-transition-old(
+      selected-prize
+    )
+  ) {
+    display: none;
+  }
+
+  :global(
+    :root:active-view-transition-type(to-prize)::view-transition-new(
+      selected-prize
+    )
+  ) {
+    animation: none;
+
+    width: 100%;
+    height: 100%;
+  }
 </style>
