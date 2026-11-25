@@ -10,7 +10,9 @@ export const BUZZ_KEYS = ["a", "l"] as const;
 export const BUZZ_WINDOW_MS = 10000;
 
 /** Minimum confidence required to act on a voice intent classification. */
-export const INTENT_CONFIDENCE_THRESHOLD = 0.8;
+
+/** Minimum confidence required to reject an utterance as non-actionable. */
+export const INTENT_REJECTION_THRESHOLD = 0.55;
 
 /** Base URL where speech and speaker ONNX model assets are served. */
 export const MODELS_BASE_URL = "/models";
