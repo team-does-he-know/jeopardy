@@ -25,7 +25,6 @@
 
   let ready = $state(false);
   let leaving = false;
-  let response = $state("");
 
   onMount(() => {
     activeClue.openBuzzers(); // opens the buzzers (no-op if already open)
@@ -34,7 +33,7 @@
 
   // Timers: a buzz window while buzzers are open, an answer clock once someone buzzes.
   $effect(() => {
-    if (!ready || activeClue.judging) return;
+    if (!ready) return;
     if (phase === "buzzersOpen") {
       const t = setTimeout(activeClue.timeExpired, BUZZ_WINDOW_MS);
       return () => clearTimeout(t);
@@ -58,12 +57,6 @@
     }
   });
 
-  async function submit(e: SubmitEvent) {
-    e.preventDefault();
-    if (!answeringId || !response.trim() || activeClue.judging) return;
-    await activeClue.submitAnswer(answeringId, response.trim());
-  }
-
   onAnswerScreenIntents(
     () => {
       if (!clue || leaving || !ready) {
@@ -84,6 +77,13 @@
     },
     (intent) => {
       switch (intent.type) {
+        case "correctAnswer":
+          if (answeringId === intent.voicePrintIdentifier) {
+            activeClue.ruleAnswer(answeringId, true, intent.text);
+          }
+
+          break;
+
         case "wantsToBuzz":
           if (activeClue.canBuzz(intent.voicePrintIdentifier)) {
             activeClue.buzz(intent.voicePrintIdentifier);
