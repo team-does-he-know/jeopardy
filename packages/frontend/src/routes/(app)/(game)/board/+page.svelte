@@ -5,8 +5,6 @@
   import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
 
-  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
-
   import { money } from "#lib/util/format.ts";
 
   import CategoryColumn from "#lib/components/CategoryColumn.svelte";
@@ -14,11 +12,9 @@
   import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
   import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
 
-  // Look up the board from state.
-  const round = $derived(jeopardyEngine.state?.rounds[0] ?? null);
-
   const isGridAnimated = !gameSession.isStarted;
-  let isGridPulledBack = $state(false);
+
+  const round = $derived(gameSession.currentRound);
 
   function select(category: number, factoid: number) {
     activeClue.selectAt(category, factoid);

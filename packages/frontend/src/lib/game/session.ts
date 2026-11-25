@@ -1,11 +1,18 @@
 import type { Player, PlayerInput, Standing } from "@jeopardy/game-engine";
 
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+import type { DeepReadonly } from "#lib/util/types.ts";
 
 import { pickRandomBoard } from "./board.ts";
 import { activeClue } from "./clue.svelte.ts";
 
 export const gameSession = {
+  get currentRound(): DeepReadonly<Round> | null {
+    const state = jeopardyEngine.state;
+
+    return state?.rounds[state.roundIndex] ?? null;
+  },
+
   get isGameOver(): boolean {
     return (
       jeopardyEngine.state?.phase === "gameOver" && activeClue.current === null
