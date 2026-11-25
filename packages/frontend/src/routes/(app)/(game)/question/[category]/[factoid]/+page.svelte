@@ -18,12 +18,12 @@
 
   let advanced = false;
 
-  // After timeout -> back to the board.
+  // After timeout -> back to the board, or game over if no clues remain.
   function next() {
     if (advanced) return;
     advanced = true;
     activeClue.finish();
-    goto(paths.board());
+    goto(gameSession.isGameOver ? paths.gameOver() : paths.board());
   }
 
   onMount(() => {

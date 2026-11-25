@@ -20,6 +20,7 @@ export const paths = {
       formatClueParams(categoryIndex, rowIndex),
     ),
   board: () => resolve("/(app)/(game)/board"),
+  gameOver: () => resolve("/(app)/(game)/game-over"),
   prize: (categoryIndex: number, rowIndex: number) =>
     resolve(
       "/(app)/(game)/prize/[category]/[factoid]",
