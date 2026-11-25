@@ -96,7 +96,7 @@ export const activeClue = {
   selectAt(categoryIndex: number, rowIndex: number): void {
     const engine = jeopardyEngine.instance;
 
-    if (!engine || engine.phase !== "selecting") {
+    if (!engine || engine.phase !== "selecting" || !engine.controlPlayerId) {
       return;
     }
 

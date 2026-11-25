@@ -1,25 +1,29 @@
 <script lang="ts">
   import { onTitleScreenIntents } from "#lib/game/intents.ts";
+  import { gameSession } from "#lib/game/session.ts";
 
   import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
   import TitleBackground from "#lib/components/TitleBackground.svelte";
 
+  gameSession.reset();
+
   onTitleScreenIntents((intent) => {
     switch (intent.type) {
-      case "wantsToLeave":
-        console.log(
-          `Player ${intent.voicePrintIdentifier} no longer wants to play:`,
-          intent.text,
-        );
+      case "wantsToJoin":
+        if (!gameSession.getPlayer(intent.voicePrintIdentifier)) {
+          gameSession.addPlayer({
+            id: intent.voicePrintIdentifier,
+            name: intent.name,
+          });
+        }
 
         break;
 
-      case "wantsToJoin":
-        console.log(
-          `Player ${intent.name} (${intent.voicePrintIdentifier}) wants to join the game:`,
-          intent.text,
-        );
+      case "wantsToLeave":
+        if (gameSession.getPlayer(intent.voicePrintIdentifier)) {
+          gameSession.removePlayer(intent.voicePrintIdentifier);
+        }
 
         break;
     }
