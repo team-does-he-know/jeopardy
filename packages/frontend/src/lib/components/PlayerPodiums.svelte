@@ -15,13 +15,15 @@
     display: grid;
     position: absolute;
 
+    align-items: end;
+    justify-content: center;
+
     grid-auto-flow: column;
     grid-auto-columns: 16cqw;
-    justify-content: center;
-    align-items: end;
-    gap: 6cqw;
 
+    gap: 6cqw;
     height: 12cqh;
+
     padding-top: var(--size-fluid-2);
 
     inset-inline: 0;
