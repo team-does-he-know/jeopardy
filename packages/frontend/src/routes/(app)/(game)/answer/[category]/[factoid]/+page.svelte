@@ -4,12 +4,13 @@
   import { onMount, tick } from "svelte";
   import { goto } from "$app/navigation";
 
-  import { ANSWER_TIME_MS, BUZZ_KEYS, BUZZ_WINDOW_MS } from "#lib/config.ts";
+  import { ANSWER_TIME_MS, BUZZ_WINDOW_MS } from "#lib/config.ts";
 
   import { fitText } from "#lib/actions/fit-text.ts";
 
-  import { paths } from "#lib/game/paths.ts";
   import { activeClue } from "#lib/game/clue.svelte.ts";
+  import { onAnswerScreenIntents } from "#lib/game/intents.ts";
+  import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
@@ -27,7 +28,6 @@
   const active = $derived(jeopardyEngine.state?.activeClue ?? null);
   const answeringId = $derived(active?.answeringPlayerId ?? null);
   const feedback = $derived(activeClue.attempts.at(-1) ?? null);
-  const currentPlayers = $derived(jeopardyEngine.state?.players ?? []);
 
   let ready = $state(false);
   let leaving = false;
@@ -73,27 +73,29 @@
     }
   });
 
-  function onKey(e: KeyboardEvent) {
-    if (e.target instanceof HTMLInputElement || e.repeat) return;
-    const i = BUZZ_KEYS.indexOf(
-      e.key.toLowerCase() as (typeof BUZZ_KEYS)[number],
-    );
-    if (i < 0) return;
-    const id = currentPlayers[i]?.id;
-    if (id && activeClue.canBuzz(id)) {
-      e.preventDefault(); // don't type the buzz key into the answer box
-      activeClue.buzz(id);
-    }
-  }
-
   async function submit(e: SubmitEvent) {
     e.preventDefault();
     if (!answeringId || !response.trim() || activeClue.judging) return;
     await activeClue.submitAnswer(answeringId, response.trim());
   }
-</script>
 
-<svelte:window onkeydown={onKey} />
+  onAnswerScreenIntents(
+    () =>
+      ready && !leaving && clue && phase === "buzzersOpen"
+        ? { clue, phase: "buzzing" }
+        : null,
+    (intent) => {
+      switch (intent.type) {
+        case "wantsToBuzz":
+          if (activeClue.canBuzz(intent.voicePrintIdentifier)) {
+            activeClue.buzz(intent.voicePrintIdentifier);
+          }
+
+          break;
+      }
+    },
+  );
+</script>
 
 <div class="answer-screen">
   {#if clue}
