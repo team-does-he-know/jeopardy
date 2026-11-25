@@ -8,14 +8,21 @@
 
   interface Props {
     readonly children?: Snippet;
+
+    readonly isSelected?: boolean;
   }
 
-  let { children }: Props = $props();
+  let { children, isSelected = false }: Props = $props();
 
-  const rowIndex = hasColumnContext() ? getColumnContext()() : 0;
+  const rowIndex = hasColumnContext() ? getColumnContext()() : null;
 </script>
 
-<div class="category-box" data-row={rowIndex} style:--row={rowIndex}>
+<div
+  class="category-box"
+  class:selected={isSelected}
+  data-row={rowIndex ?? undefined}
+  style:--row={rowIndex ?? 0}
+>
   <span class="box-content">
     {@render children?.()}
   </span>

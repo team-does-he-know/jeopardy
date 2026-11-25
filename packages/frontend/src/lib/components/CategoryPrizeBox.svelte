@@ -7,12 +7,14 @@
     readonly children?: Snippet;
 
     readonly disabled?: boolean;
+
+    readonly isSelected?: boolean;
   }
 
-  let { children, disabled = false }: Props = $props();
+  let { children, disabled = false, isSelected = false }: Props = $props();
 </script>
 
-<CategoryBox>
+<CategoryBox {isSelected}>
   <span class="category-prize-box" class:disabled>
     {@render children?.()}
   </span>
