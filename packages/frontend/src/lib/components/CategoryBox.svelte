@@ -7,21 +7,42 @@
   } from "#lib/components/CategoryColumn.svelte";
 
   interface Props {
+    readonly animate?: boolean;
+
     readonly children?: Snippet;
 
     readonly isSelected?: boolean;
+
+    readonly onSelectEnd?: () => void;
   }
 
-  let { children, isSelected = false }: Props = $props();
+  let {
+    animate = false,
+    children,
+    isSelected = false,
+    onSelectEnd,
+  }: Props = $props();
 
   const rowIndex = hasColumnContext() ? getColumnContext()() : null;
+
+  function handleAnimationEnd(event: AnimationEvent): void {
+    if (
+      isSelected &&
+      event.target === event.currentTarget &&
+      event.pseudoElement === "::after"
+    ) {
+      onSelectEnd?.();
+    }
+  }
 </script>
 
 <div
   class="category-box"
+  class:animate
   class:selected={isSelected}
   data-row={rowIndex ?? undefined}
   style:--row={rowIndex ?? 0}
+  onanimationend={handleAnimationEnd}
 >
   <span class="box-content">
     {@render children?.()}
@@ -38,6 +59,7 @@
     );
 
     display: flex;
+    position: relative;
     container-type: size;
 
     align-items: center;
@@ -64,6 +86,28 @@
         lch(from var(--cobalt-10) calc(l - 10) c h) 100%
       );
     }
+
+    &::after {
+      content: "";
+      position: absolute;
+
+      inset: 0;
+
+      pointer-events: none;
+
+      box-shadow:
+        inset 0 0 0 3.5cqh var(--white),
+        inset 0 0 12cqh rgb(from var(--white) r g b / 25%);
+      opacity: 0;
+    }
+
+    &.selected::after {
+      opacity: 1;
+    }
+
+    &.animate.selected::after {
+      animation: select-reveal var(--duration-slow-2) var(--ease-out-3) both;
+    }
   }
 
   .box-content {
@@ -78,10 +122,10 @@
 
   :global(.category-grid-inner-wrapper.animate) .box-content {
     animation:
-      reveal-opacity var(--duration-slow-1) var(--ease-out-3) var(--reveal-delay)
-        both,
-      reveal-scale var(--duration-slow-1) var(--ease-spring-3) var(--reveal-delay)
-        both;
+      reveal-opacity var(--duration-slow-1) var(--ease-out-3)
+        var(--reveal-delay) both,
+      reveal-scale var(--duration-slow-1) var(--ease-spring-3)
+        var(--reveal-delay) both;
   }
 
   @keyframes reveal-opacity {
@@ -101,6 +145,17 @@
 
     to {
       transform: scale(1);
+    }
+  }
+
+  @keyframes select-reveal {
+    0% {
+      opacity: 0;
+    }
+
+    40%,
+    100% {
+      opacity: 1;
     }
   }
 </style>
