@@ -9,6 +9,8 @@
   import type { Snippet } from "svelte";
 
   interface Props {
+    readonly onPullBackEnd?: () => void;
+
     readonly animate?: boolean;
 
     readonly children?: Snippet;
@@ -16,10 +18,25 @@
     readonly pullBack?: boolean;
   }
 
-  let { animate = true, children, pullBack = false }: Props = $props();
+  let {
+    animate = true,
+    children,
+    onPullBackEnd,
+    pullBack = false,
+  }: Props = $props();
   let columnIndex = 0;
 
   setGridContext(() => columnIndex++);
+
+  function handleTransitionEnd(event: TransitionEvent): void {
+    if (
+      pullBack &&
+      event.target === event.currentTarget &&
+      event.propertyName === "transform"
+    ) {
+      onPullBackEnd?.();
+    }
+  }
 </script>
 
 <div class="category-grid">
@@ -27,6 +44,7 @@
     class="category-grid-inner-wrapper"
     class:pull-back={pullBack}
     class:animate
+    ontransitionend={handleTransitionEnd}
   >
     {@render children?.()}
   </div>
