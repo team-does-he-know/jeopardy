@@ -5,12 +5,15 @@
 
   import { onNavigate } from "$app/navigation";
 
+  import { trackViewTransition } from "#lib/hooks/view-transition.ts";
+
   import favicon from "#lib/assets/favicon.svg";
 
   let { children }: LayoutProps = $props();
 
   function routeName(id: string): string {
-    const stripped = id.replace(/\/\([^)]+\)/g, "") || "/";
+    const stripped =
+      id.replace(/\/\([^)]+\)/g, "").replace(/\/\[[^\]]+\]/g, "") || "/";
 
     return stripped === "/" ? "root" : stripped.slice(1).replaceAll("/", "-");
   }
@@ -29,7 +32,7 @@
       types.push(`to-${routeName(to.route.id)}`);
     }
 
-    document.startViewTransition({
+    const transition = document.startViewTransition({
       types,
 
       async update() {
@@ -38,6 +41,8 @@
         await navigation.complete;
       },
     });
+
+    trackViewTransition(transition);
 
     return promise;
   });

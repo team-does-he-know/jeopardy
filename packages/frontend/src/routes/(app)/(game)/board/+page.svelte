@@ -17,6 +17,14 @@
 
   const round = $derived(gameSession.currentRound);
 
+  function handleSelectEnd(): void {
+    const { current: clue } = activeClue;
+
+    if (clue) {
+      goto(paths.prize(clue.categoryIndex, clue.rowIndex));
+    }
+  }
+
   function startGame(): void {
     if (!gameSession.isStarted) {
       gameSession.start();
@@ -24,16 +32,12 @@
   }
 
   onBoardScreenIntents(
-    () => (gameSession.isStarted ? round : null),
+    () => (gameSession.isStarted && !activeClue.current ? round : null),
     (intent) => {
       switch (intent.type) {
         case "selectClue":
           if (gameSession.controlPlayerId === intent.voicePrintIdentifier) {
             activeClue.selectAt(intent.categoryIndex, intent.rowIndex);
-
-            if (activeClue.current) {
-              goto(paths.prize(intent.categoryIndex, intent.rowIndex));
-            }
           }
 
           break;
@@ -50,7 +54,14 @@
           <CategoryTitleBox>{category.title}</CategoryTitleBox>
 
           {#each category.clues as clue (clue.id)}
-            <CategoryPrizeBox disabled={clue.used}>
+            {@const isSelected = activeClue.current?.id === clue.id}
+
+            <CategoryPrizeBox
+              disabled={clue.used && !isSelected}
+              {isSelected}
+              onSelectEnd={handleSelectEnd}
+              animate
+            >
               {money(clue.value)}
             </CategoryPrizeBox>
           {/each}
@@ -65,5 +76,9 @@
     padding: 1.5cqh 1.5cqw 16.5cqh;
 
     height: 100%;
+
+    & :global(.category-box.selected) {
+      view-transition-name: selected-prize;
+    }
   }
 </style>

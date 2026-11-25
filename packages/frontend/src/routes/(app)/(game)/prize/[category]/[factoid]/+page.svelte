@@ -1,89 +1,67 @@
 <script lang="ts">
   import type { PageProps } from "./$types";
 
-  import { onMount } from "svelte";
-
   import { goto } from "$app/navigation";
-
-  import { PRIZE_INTERLUDE_MS } from "#lib/config.ts";
-
-  import { fitText } from "#lib/actions/fit-text.ts";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { paths } from "#lib/game/paths.ts";
 
+  import { onViewTransitionEnd } from "#lib/hooks/view-transition.ts";
+
+  import { getCSSDuration } from "#lib/util/css.ts";
   import { money } from "#lib/util/format.ts";
+
+  import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
 
   let { params }: PageProps = $props();
 
   const category = $derived(Number(params.category));
   const factoid = $derived(Number(params.factoid));
+
   const clue = $derived(activeClue.current);
 
-  let advanced = false;
+  onViewTransitionEnd(() => {
+    const timer = setTimeout(() => {
+      activeClue.openBuzzers();
+      goto(paths.answer(category, factoid));
+    }, getCSSDuration("--duration-deliberate-1"));
 
-  // Timeout over (or the player clicks / presses a key) -> Answer Display Screen.
-  function next() {
-    if (advanced) return;
-    advanced = true;
-    activeClue.openBuzzers();
-    goto(paths.answer(category, factoid));
-  }
-
-  onMount(() => {
-    const timer = setTimeout(next, PRIZE_INTERLUDE_MS);
     return () => clearTimeout(timer);
   });
 </script>
 
-<svelte:window
-  onkeydown={(e) => (e.key === " " || e.key === "Enter") && next()}
-/>
-
-<!-- Prize Interlude Screen: an affordance telling the player what's at stake. -->
-<button class="screen" onclick={next} aria-label="Continue">
+<div class="prize-screen">
   {#if clue}
-    <span class="prize shadowed">
-      <span use:fitText={{ max: 38, min: 8, step: 0.5, unit: "cqh" }}>
-        {money(clue.value)}
-      </span>
-    </span>
+    <CategoryPrizeBox isSelected>{money(clue.value)}</CategoryPrizeBox>
   {/if}
-</button>
+</div>
 
 <style>
-  .screen {
-    width: 100%;
-    height: 100%;
-    padding: 18cqh 12cqw;
-    background: none;
-    border: none;
+  .prize-screen {
     display: grid;
-    cursor: default;
-  }
 
-  .prize {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
     height: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--gold-deep);
-    font-family: var(--display);
-    text-shadow: 0.05em 0.05em 0 #000;
-    animation: zoom 450ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   }
 
-  @keyframes zoom {
-    from {
-      transform: scale(0.15);
-      opacity: 0;
+  :global(:root:active-view-transition-type(to-prize)) {
+    & .prize-screen {
+      view-transition-name: selected-prize;
     }
-    to {
-      transform: scale(1);
-      opacity: 1;
+
+    &::view-transition-group(selected-prize) {
+      animation-duration: var(--duration-deliberate-2);
+      animation-timing-function: var(--ease-expo-out);
+    }
+
+    &::view-transition-old(selected-prize) {
+      display: none;
+    }
+
+    &::view-transition-new(selected-prize) {
+      animation: none;
+
+      width: 100%;
+      height: 100%;
     }
   }
 </style>
