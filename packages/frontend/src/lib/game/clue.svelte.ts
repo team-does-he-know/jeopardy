@@ -4,10 +4,9 @@ import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
 import type { DeepReadonly } from "#lib/util/types.ts";
 
-import type { Judgment } from "./judge.ts";
-import { judgeResponse } from "./judge.ts";
+export interface Attempt {
+  readonly correct: boolean;
 
-export interface Attempt extends Judgment {
   readonly delta: number;
 
   readonly playerId: string;
@@ -19,24 +18,22 @@ let attempts = $state.raw<readonly Attempt[]>([]);
 
 let current = $state.raw<DeepReadonly<Clue> | null>(null);
 
-let judging = $state(false);
-
 function applyAnswer(
   engine: JeopardyEngine,
   playerId: string,
   response: string | null,
-  judgment: Judgment,
+  correct: boolean,
 ): void {
   const previousScore = engine.getPlayer(playerId).score;
 
-  engine.ruleAnswer(judgment.correct, response);
+  engine.ruleAnswer(correct, response);
 
   const delta = engine.getPlayer(playerId).score - previousScore;
 
   attempts = [
     ...attempts,
     {
-      ...judgment,
+      correct,
       delta,
       playerId,
       response,
@@ -53,14 +50,10 @@ export const activeClue = {
     return current;
   },
 
-  get judging(): boolean {
-    return judging;
-  },
-
   buzz(playerId: string): boolean {
     const engine = jeopardyEngine.instance;
 
-    if (!engine || judging) {
+    if (!engine) {
       return false;
     }
 
@@ -72,7 +65,7 @@ export const activeClue = {
   },
 
   canBuzz(playerId: string): boolean {
-    if (judging || jeopardyEngine.state?.phase !== "buzzersOpen") {
+    if (jeopardyEngine.state?.phase !== "buzzersOpen") {
       return false;
     }
 
@@ -82,7 +75,6 @@ export const activeClue = {
   finish(): void {
     attempts = [];
     current = null;
-    judging = false;
   },
 
   openBuzzers(): void {
@@ -91,6 +83,20 @@ export const activeClue = {
     if (engine?.phase === "reading") {
       engine.openBuzzers();
     }
+  },
+
+  ruleAnswer(
+    playerId: string,
+    correct: boolean,
+    response: string | null = null,
+  ): void {
+    const engine = jeopardyEngine.instance;
+
+    if (!engine || engine.answeringPlayerId !== playerId) {
+      return;
+    }
+
+    applyAnswer(engine, playerId, response, correct);
   },
 
   selectAt(categoryIndex: number, rowIndex: number): void {
@@ -117,51 +123,10 @@ export const activeClue = {
     current = { ...selectedClue };
   },
 
-  async submitAnswer(
-    playerId: string,
-    response: string,
-  ): Promise<Judgment | null> {
-    const engine = jeopardyEngine.instance;
-
-    if (!engine || judging || engine.answeringPlayerId !== playerId) {
-      return null;
-    }
-
-    const targetClue = engine.getActiveClue();
-
-    if (!targetClue) {
-      return null;
-    }
-
-    judging = true;
-
-    try {
-      const judgment = await judgeResponse(
-        response,
-        targetClue.response,
-        targetClue.alternates,
-      );
-
-      // The game may have moved on while the model was thinking.
-      if (
-        jeopardyEngine.instance !== engine ||
-        engine.answeringPlayerId !== playerId
-      ) {
-        return null;
-      }
-
-      applyAnswer(engine, playerId, response, judgment);
-
-      return judgment;
-    } finally {
-      judging = false;
-    }
-  },
-
   timeExpired(): void {
     const engine = jeopardyEngine.instance;
 
-    if (!engine || judging) {
+    if (!engine) {
       return;
     }
 
@@ -171,7 +136,7 @@ export const activeClue = {
         const answeringPlayerId = engine.answeringPlayerId;
 
         if (answeringPlayerId) {
-          applyAnswer(engine, answeringPlayerId, null, { correct: false });
+          applyAnswer(engine, answeringPlayerId, null, false);
         }
 
         return;

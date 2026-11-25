@@ -38,9 +38,6 @@ export const TYPE_SAFE_CLIENT_BASE_URL = "http://localhost:1234";
 /** Model identifier passed to LM Studio for SystemOne intent queries. */
 export const TYPE_SAFE_CLIENT_MODEL = "clef-flash-pollard";
 
-/** Ask the model judge in LM Studio when the quick local answer check says no. */
-export const USE_MODEL_JUDGE = true;
-
 /** Embedding vector dimension expected by the speaker voiceprint registry. */
 export const VOICE_PRINT_REGISTRY_DIMENSION = 192;
 
