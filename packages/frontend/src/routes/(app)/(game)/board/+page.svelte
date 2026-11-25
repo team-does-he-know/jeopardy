@@ -20,29 +20,11 @@
     activeClue.selectAt(category, factoid);
     goto(paths.prize(category, factoid));
   }
-
-  $effect(() => {
-    if (gameSession.isGameOver) {
-      goto(paths.gameOver(), { replaceState: true });
-    }
-  });
-
-  $effect(() => {
-    if (!isGridAnimated || isGridPulledBack) {
-      return;
-    }
-
-    const timeout = setTimeout(() => {
-      isGridPulledBack = true;
-    }, 500);
-
-    return () => clearTimeout(timeout);
-  });
 </script>
 
 {#if round}
   <div class="board-screen">
-    <CategoryGrid animate={isGridAnimated} pullBack={isGridPulledBack}>
+    <CategoryGrid animate={isGridAnimated}>
       {#each round.categories as category (category.title)}
         <CategoryColumn>
           <CategoryTitleBox>{category.title}</CategoryTitleBox>

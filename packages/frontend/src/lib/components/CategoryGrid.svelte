@@ -7,24 +7,20 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { onMount } from "svelte";
 
   interface Props {
-    readonly onPullBackEnd?: () => void;
-
     readonly animate?: boolean;
 
     readonly children?: Snippet;
 
-    readonly pullBack?: boolean;
+    readonly onPullBackEnd?: () => void;
   }
 
-  let {
-    animate = true,
-    children,
-    onPullBackEnd,
-    pullBack = false,
-  }: Props = $props();
+  let { animate = true, children, onPullBackEnd }: Props = $props();
   let columnIndex = 0;
+
+  let pullBack = $state(false);
 
   setGridContext(() => columnIndex++);
 
@@ -37,6 +33,18 @@
       onPullBackEnd?.();
     }
   }
+
+  onMount(() => {
+    if (!animate) {
+      return;
+    }
+
+    const timeout = setTimeout(() => {
+      pullBack = true;
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  });
 </script>
 
 <div class="category-grid">
