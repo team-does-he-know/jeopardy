@@ -1,6 +1,13 @@
-import type { Player, PlayerInput, Standing } from "@jeopardy/game-engine";
+import type {
+  Player,
+  PlayerInput,
+  Round,
+  Standing,
+} from "@jeopardy/game-engine";
 
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+
+import { pickElement } from "#lib/util/random.ts";
 import type { DeepReadonly } from "#lib/util/types.ts";
 
 import { pickRandomBoard } from "./board.ts";
@@ -86,6 +93,12 @@ export const gameSession = {
         "bad dispatch to 'gameSession.start' (session is not initialized)",
       );
     }
+
+    const players = jeopardyEngine.state?.players ?? [];
+
+    firstControlPlayerId =
+      firstControlPlayerId ??
+      (players.length > 0 ? pickElement(players).id : undefined);
 
     engine.start(firstControlPlayerId);
   },
