@@ -51,7 +51,7 @@ export const activeClue = {
   },
 
   buzz(playerId: string): boolean {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine) {
       return false;
@@ -65,11 +65,13 @@ export const activeClue = {
   },
 
   canBuzz(playerId: string): boolean {
-    if (jeopardyEngine.state?.phase !== "buzzersOpen") {
+    const { instance: engine, state } = jeopardyEngine;
+
+    if (state?.phase !== "buzzersOpen") {
       return false;
     }
 
-    return jeopardyEngine.instance?.canBuzz(playerId) ?? false;
+    return engine?.canBuzz(playerId) ?? false;
   },
 
   finish(): void {
@@ -78,7 +80,7 @@ export const activeClue = {
   },
 
   openBuzzers(): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (engine?.phase === "reading") {
       engine.openBuzzers();
@@ -90,7 +92,7 @@ export const activeClue = {
     correct: boolean,
     response: string | null = null,
   ): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine || engine.answeringPlayerId !== playerId) {
       return;
@@ -100,7 +102,7 @@ export const activeClue = {
   },
 
   selectAt(categoryIndex: number, rowIndex: number): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine || engine.phase !== "selecting" || !engine.controlPlayerId) {
       return;
@@ -124,7 +126,7 @@ export const activeClue = {
   },
 
   timeExpired(): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine) {
       return;
