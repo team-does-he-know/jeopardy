@@ -18,27 +18,35 @@ let attempts = $state.raw<readonly Attempt[]>([]);
 
 let current = $state.raw<DeepReadonly<Clue> | null>(null);
 
-function applyAnswer(
-  engine: JeopardyEngine,
+const passedPlayerIds = new Set<string>();
+
+function finishIfNoBuzzersLeft(engine: JeopardyEngine): void {
+  const { activeClue } = jeopardyEngine.state ?? {};
+
+  if (engine.phase !== "buzzersOpen" || !activeClue) {
+    return;
+  }
+
+  const hasRemaining = engine.players.some(
+    (player) => !hasTriedClue(player.id, activeClue.attemptedBy),
+  );
+
+  if (!hasRemaining) {
+    engine.timeExpired();
+  }
+}
+
+function hasTriedClue(
   playerId: string,
-  response: string | null,
-  correct: boolean,
-): void {
-  const previousScore = engine.getPlayer(playerId).score;
+  attemptedBy: readonly string[],
+): boolean {
+  return attemptedBy.includes(playerId) || passedPlayerIds.has(playerId);
+}
 
-  engine.ruleAnswer(correct, response);
-
-  const delta = engine.getPlayer(playerId).score - previousScore;
-
-  attempts = [
-    ...attempts,
-    {
-      correct,
-      delta,
-      playerId,
-      response,
-    },
-  ];
+function resetClueState(nextClue: DeepReadonly<Clue> | null = null): void {
+  attempts = [];
+  current = nextClue ? { ...nextClue } : null;
+  passedPlayerIds.clear();
 }
 
 export const activeClue = {
@@ -53,7 +61,7 @@ export const activeClue = {
   buzz(playerId: string): boolean {
     const { instance: engine } = jeopardyEngine;
 
-    if (!engine) {
+    if (!engine || passedPlayerIds.has(playerId)) {
       return false;
     }
 
@@ -67,7 +75,7 @@ export const activeClue = {
   canBuzz(playerId: string): boolean {
     const { instance: engine, state } = jeopardyEngine;
 
-    if (state?.phase !== "buzzersOpen") {
+    if (state?.phase !== "buzzersOpen" || passedPlayerIds.has(playerId)) {
       return false;
     }
 
@@ -75,8 +83,7 @@ export const activeClue = {
   },
 
   finish(): void {
-    attempts = [];
-    current = null;
+    resetClueState();
   },
 
   openBuzzers(): void {
@@ -84,6 +91,33 @@ export const activeClue = {
 
     if (engine?.phase === "reading") {
       engine.openBuzzers();
+    }
+  },
+
+  pass(playerId: string): void {
+    const { instance: engine, state } = jeopardyEngine;
+
+    if (!engine) {
+      return;
+    }
+
+    switch (engine.phase) {
+      case "answering":
+      case "dailyDoubleAnswer":
+        activeClue.ruleAnswer(playerId, false);
+        return;
+
+      case "buzzersOpen": {
+        const active = state?.activeClue;
+
+        if (!active || hasTriedClue(playerId, active.attemptedBy)) {
+          return;
+        }
+
+        passedPlayerIds.add(playerId);
+        finishIfNoBuzzersLeft(engine);
+        return;
+      }
     }
   },
 
@@ -98,7 +132,23 @@ export const activeClue = {
       return;
     }
 
-    applyAnswer(engine, playerId, response, correct);
+    const previousScore = engine.getPlayer(playerId).score;
+
+    engine.ruleAnswer(correct, response);
+
+    const delta = engine.getPlayer(playerId).score - previousScore;
+
+    attempts = [
+      ...attempts,
+      {
+        correct,
+        delta,
+        playerId,
+        response,
+      },
+    ];
+
+    finishIfNoBuzzersLeft(engine);
   },
 
   selectAt(categoryIndex: number, rowIndex: number): void {
@@ -121,8 +171,7 @@ export const activeClue = {
       rowIndex,
     );
 
-    attempts = [];
-    current = { ...selectedClue };
+    resetClueState(selectedClue);
   },
 
   timeExpired(): void {
@@ -135,10 +184,10 @@ export const activeClue = {
     switch (engine.phase) {
       case "answering":
       case "dailyDoubleAnswer": {
-        const answeringPlayerId = engine.answeringPlayerId;
+        const { answeringPlayerId } = engine;
 
         if (answeringPlayerId) {
-          applyAnswer(engine, answeringPlayerId, null, false);
+          activeClue.ruleAnswer(answeringPlayerId, false);
         }
 
         return;
