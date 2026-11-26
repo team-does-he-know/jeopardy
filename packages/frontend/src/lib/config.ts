@@ -3,9 +3,6 @@ import { ModelArch } from "@jeopardy/recognition-sdk";
 /** How long the player who buzzed has to type their response (ms). */
 export const ANSWER_TIME_MS = 15000;
 
-/** Buzzer keys for player 1 and player 2 (case-insensitive). */
-export const BUZZ_KEYS = ["a", "l"] as const;
-
 /** How long players have to buzz in once the clue is shown (ms). */
 export const BUZZ_WINDOW_MS = 10000;
 
@@ -24,9 +21,6 @@ export const MOONSHINE_ARCH = ModelArch.MediumStreaming;
 /** Subdirectory under `MODELS_BASE_URL` containing Moonshine model weights. */
 export const MOONSHINE_RESOURCE_PREFIX =
   "medium-streaming-en/quantized_26_07_30";
-
-/** How long the Question Display Screen shows before returning to the board (ms). */
-export const QUESTION_DISPLAY_MS = 5000;
 
 /** ONNX speaker-embedding model filename under `MODELS_BASE_URL`. */
 export const SHERPA_MODEL_RESOURCE =
