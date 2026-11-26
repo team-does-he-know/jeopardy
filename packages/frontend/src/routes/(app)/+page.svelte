@@ -7,7 +7,8 @@
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
-  import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
+  import Headline from "#lib/components/Headline.svelte";
+  import HeadlineExclamation from "#lib/components/HeadlineExclamation.svelte";
   import PromptText from "#lib/components/PromptText.svelte";
   import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
@@ -48,7 +49,10 @@
 <div class="title-screen">
   <TitleScreenBackground />
 
-  <JeopardyLogo />
+  <Headline animate>
+    JEOPARDY<HeadlineExclamation />
+  </Headline>
+
   <PromptText text="Please identify all players." />
 </div>
 
