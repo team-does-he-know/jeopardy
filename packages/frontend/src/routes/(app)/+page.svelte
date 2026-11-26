@@ -64,7 +64,7 @@
     align-items: center;
     justify-content: center;
 
-    gap: var(--size-fluid-5);
+    gap: 7.5cqh;
 
     height: 100%;
   }
