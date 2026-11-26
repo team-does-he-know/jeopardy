@@ -62,7 +62,7 @@ export interface ResourceProgressEvent {
 }
 
 export interface ResourceLoaderOptions {
-  readonly baseURL: string;
+  readonly baseURL?: string;
 }
 
 export interface ResourceLoader {
@@ -80,9 +80,9 @@ export interface ResourceLoader {
 }
 
 export function makeResourceLoader(
-  options: ResourceLoaderOptions,
+  options: ResourceLoaderOptions = {},
 ): ResourceLoader {
-  const { baseURL } = options;
+  const { baseURL = "" } = options;
 
   const EVENT_PROGRESS = makeEvent<ResourceProgressEvent>();
 
