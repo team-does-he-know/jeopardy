@@ -1,6 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
 
+  import { onGameOverScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
   import { gameSession, isChampion } from "#lib/game/session.ts";
 
@@ -13,11 +14,11 @@
   import Standings from "#lib/components/Standings.svelte";
   import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
-  const standings = $derived(
-    gameSession.isGameOver ? gameSession.getStandings() : [],
-  );
+  const standings = gameSession.getStandings();
 
-  const headlineText = $derived.by(() => {
+  const headlineText = getHeadlineText();
+
+  function getHeadlineText(): string {
     const champions = standings.filter(isChampion);
 
     switch (champions.length) {
@@ -30,48 +31,43 @@
       default:
         return "It's a tie";
     }
-  });
-
-  function playAgain() {
-    gameSession.end();
-    goto(paths.start());
   }
 
-  $effect(() => {
-    if (gameSession.isStarted && !gameSession.isGameOver) {
-      goto(paths.board(), { replaceState: true });
+  onGameOverScreenIntents((intent) => {
+    switch (intent.type) {
+      case "wantsToPlayAgain":
+        goto(paths.start());
+
+        break;
     }
   });
 </script>
 
-{#if gameSession.isGameOver}
-  <div class="game-over-screen">
-    <TitleScreenBackground />
+<div class="game-over-screen">
+  <TitleScreenBackground />
 
-    <div class="summary">
-      <HeadlineHero>
-        <HeadlineLead animate>Game Over</HeadlineLead>
+  <div class="summary">
+    <HeadlineHero>
+      <HeadlineLead animate>Game Over</HeadlineLead>
 
-        <Headline animate>
-          {headlineText}<HeadlineExclamation />
-        </Headline>
-      </HeadlineHero>
+      <Headline animate>
+        {headlineText}<HeadlineExclamation />
+      </Headline>
+    </HeadlineHero>
 
-      <Standings>
-        {#each standings as standing (standing.playerId)}
-          <Standing {standing} />
-        {/each}
-      </Standings>
-    </div>
-
-    <PromptText text={"Ready for another game?"} />
+    <Standings>
+      {#each standings as standing (standing.playerId)}
+        <Standing {standing} />
+      {/each}
+    </Standings>
   </div>
-{/if}
+
+  <PromptText text="Ready for another game?" />
+</div>
 
 <style>
   .game-over-screen {
     display: flex;
-    position: relative;
 
     flex-direction: column;
     align-items: center;
