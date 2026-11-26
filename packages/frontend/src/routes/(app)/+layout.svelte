@@ -3,6 +3,7 @@
 
   import PlayerPodiums from "#lib/components/PlayerPodiums.svelte";
   import ResourceGate from "#lib/components/ResourceGate.svelte";
+  import VoiceIndicator from "#lib/components/VoiceIndicator.svelte";
   import VoicePrintRegistryGate from "#lib/components/VoicePrintRegistryGate.svelte";
   import VoiceTrackerGate from "#lib/components/VoiceTrackerGate.svelte";
 
@@ -15,6 +16,7 @@
       {@render children()}
 
       <PlayerPodiums />
+      <VoiceIndicator />
     </VoiceTrackerGate>
   </VoicePrintRegistryGate>
 </ResourceGate>
