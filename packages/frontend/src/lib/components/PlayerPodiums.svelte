@@ -16,6 +16,12 @@
 
   const utterances = new SvelteMap<string, SpokenUtterance>();
 
+  const players = $derived(jeopardyEngine.state?.players ?? []);
+
+  const leadingScore = $derived(
+    players.reduce((highest, player) => Math.max(highest, player.score), 0),
+  );
+
   onMount(() => {
     const displayDuration = getCSSDuration("--duration-glacial-1");
 
@@ -50,8 +56,12 @@
 </script>
 
 <div class="player-podiums">
-  {#each jeopardyEngine.state?.players ?? [] as player (player.id)}
-    <PlayerPodium {player} text={utterances.get(player.id)?.text} />
+  {#each players as player (player.id)}
+    <PlayerPodium
+      leading={player.score > 0 && player.score === leadingScore}
+      text={utterances.get(player.id)?.text}
+      {player}
+    />
   {/each}
 </div>
 
