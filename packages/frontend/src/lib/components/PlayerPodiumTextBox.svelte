@@ -93,6 +93,8 @@
     overflow: hidden;
     overflow-wrap: anywhere;
 
+    text-transform: uppercase;
+
     z-index: 1;
   }
 </style>
