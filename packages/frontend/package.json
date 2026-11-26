@@ -30,9 +30,10 @@
   "dependencies": {
     "@jeopardy/game-engine": "^0.0.1",
     "@jeopardy/recognition-sdk": "^0.0.1",
+    "@jeopardy/util": "^0.0.1",
+    "@lucide/svelte": "^1.80.0",
     "@sherpaw/preloader": "^0.3.0",
     "@sherpaw/speaker-identification": "^0.3.0",
-    "open-props": "^1.7.23",
-    "pure-rand": "^8.4.2"
+    "open-props": "^1.7.23"
   }
 }

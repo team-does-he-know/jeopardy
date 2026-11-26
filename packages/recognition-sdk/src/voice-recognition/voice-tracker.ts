@@ -1,3 +1,10 @@
+import type {
+  Event,
+  EventCallback,
+  EventSubscription,
+  ResourceLoader,
+} from "@jeopardy/util";
+import { makeEvent } from "@jeopardy/util";
 import type { Stream, TranscriptLine } from "@moonshine-ai/moonshine-wasm";
 import { ModelArch, Transcriber } from "@moonshine-ai/moonshine-wasm";
 import { loadVirtualData } from "@sherpaw/preloader";
@@ -12,11 +19,8 @@ import {
 
 import type { AudioRingBuffer } from "../util/audio-ring-buffer";
 import { makeAudioRingBuffer } from "../util/audio-ring-buffer";
-import type { Event, EventCallback, EventSubscription } from "../util/event";
-import { makeEvent } from "../util/event";
 import type { MicrophoneAudioCapture } from "../util/microphone-audio-capture";
 import { makeMicrophoneAudioCapture } from "../util/microphone-audio-capture";
-import type { ResourceLoader } from "../util/resource-loader";
 
 import type {
   VoiceEnrollmentSession,
@@ -94,6 +98,10 @@ async function loadSherpaExtractor(
   return { extractor, module };
 }
 
+export type SpeechEndCallback = EventCallback<void>;
+
+export type SpeechStartCallback = EventCallback<void>;
+
 export type UtteranceCallback = EventCallback<UtteranceEvent>;
 
 export interface UtteranceEvent {
@@ -126,6 +134,10 @@ export interface VoiceTrackerOptions {
 }
 
 export interface VoiceTracker {
+  readonly EVENT_SPEECH_END: Event<void>;
+
+  readonly EVENT_SPEECH_START: Event<void>;
+
   readonly EVENT_UTTERANCE: Event<UtteranceEvent>;
 
   [Symbol.asyncDispose](): Promise<void>;
@@ -146,7 +158,11 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
     voicePrintRegistry,
   } = options;
 
+  const EVENT_SPEECH_END = makeEvent<void>();
+  const EVENT_SPEECH_START = makeEvent<void>();
   const EVENT_UTTERANCE = makeEvent<UtteranceEvent>();
+
+  const activeLineIdentifiers = new Set<string>();
   const minimumSpeakerDurationSeconds =
     minimumSpeakerDurationMilliseconds / 1000;
   const minimumSpeakerSamples = minimumSpeakerDurationSeconds * SAMPLE_RATE;
@@ -167,6 +183,22 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
   let stream: Stream | null = null;
   let transcriber: Transcriber | null = null;
 
+  function endActiveSpeech(lineId?: string): void {
+    if (activeLineIdentifiers.size === 0) {
+      return;
+    }
+
+    if (lineId === undefined) {
+      activeLineIdentifiers.clear();
+    } else if (!activeLineIdentifiers.delete(lineId)) {
+      return;
+    }
+
+    if (activeLineIdentifiers.size === 0) {
+      EVENT_SPEECH_END.dispatch();
+    }
+  }
+
   function resetStream(): void {
     if (!stream) {
       return;
@@ -178,6 +210,8 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
       stream.stop();
     } finally {
       isResettingStream = false;
+
+      endActiveSpeech();
     }
 
     stream.start();
@@ -204,7 +238,11 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
     }
   }
 
-  function handleCompletedLine(line: TranscriptLine): void {
+  function handleLineCompleted({
+    line,
+  }: {
+    readonly line: TranscriptLine;
+  }): void {
     if (isResettingStream) {
       return;
     }
@@ -218,18 +256,42 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
 
     const text = line.text.trim();
 
-    if (!text) {
+    try {
+      if (text) {
+        EVENT_UTTERANCE.dispatch({
+          text,
+          latencyMilliseconds: line.lastTranscriptionLatencyMs,
+          voicePrintIdentifier: identifySpeaker(line),
+        });
+      }
+    } finally {
+      endActiveSpeech(line.id);
+    }
+  }
+
+  function handleLineStarted({
+    line,
+  }: {
+    readonly line: TranscriptLine;
+  }): void {
+    if (isResettingStream || activeEnrollment) {
       return;
     }
 
-    EVENT_UTTERANCE.dispatch({
-      text,
-      latencyMilliseconds: line.lastTranscriptionLatencyMs,
-      voicePrintIdentifier: identifySpeaker(line),
-    });
+    const wasIdle = activeLineIdentifiers.size === 0;
+
+    activeLineIdentifiers.add(line.id);
+
+    if (wasIdle) {
+      EVENT_SPEECH_START.dispatch();
+    }
   }
 
-  function handleLineTextChanged(line: TranscriptLine): void {
+  function handleLineTextChanged({
+    line,
+  }: {
+    readonly line: TranscriptLine;
+  }): void {
     if (isResettingStream) {
       return;
     }
@@ -238,6 +300,8 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
   }
 
   return {
+    EVENT_SPEECH_END,
+    EVENT_SPEECH_START,
     EVENT_UTTERANCE,
 
     async [Symbol.asyncDispose]() {
@@ -264,10 +328,11 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
       await _microphoneAudioCapture?.[Symbol.asyncDispose]();
 
       _stream?.close();
-
       _transcriber?.close();
       _extractor?.dispose();
       audioBuffer?.clear();
+
+      endActiveSpeech();
     },
 
     async initialize() {
@@ -308,14 +373,11 @@ export function makeVoiceTracker(options: VoiceTrackerOptions): VoiceTracker {
         }
 
         stream = transcriber.createStream();
-        stream.addListener({
-          onLineCompleted({ line }) {
-            handleCompletedLine(line);
-          },
 
-          onLineTextChanged({ line }) {
-            handleLineTextChanged(line);
-          },
+        stream.addListener({
+          onLineCompleted: handleLineCompleted,
+          onLineStarted: handleLineStarted,
+          onLineTextChanged: handleLineTextChanged,
         });
 
         stream.start();

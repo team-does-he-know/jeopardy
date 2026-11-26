@@ -1,7 +1,7 @@
+import type { Event, EventCallback } from "@jeopardy/util";
+import { makeEvent } from "@jeopardy/util";
 import type { Extractor } from "@sherpaw/speaker-identification";
 
-import type { Event, EventCallback } from "../util/event";
-import { makeEvent } from "../util/event";
 import { matchWordCursor } from "../util/word-cursor";
 
 import type {

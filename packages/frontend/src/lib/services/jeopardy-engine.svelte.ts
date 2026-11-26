@@ -5,8 +5,7 @@ import type {
   PlayerInput,
 } from "@jeopardy/game-engine";
 import { JeopardyEngine } from "@jeopardy/game-engine";
-
-import type { DeepReadonly } from "#lib/util/types.ts";
+import type { DeepReadonly } from "@jeopardy/util";
 
 export type ReadonlyGameState = DeepReadonly<GameState>;
 

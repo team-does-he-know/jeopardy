@@ -6,6 +6,7 @@ import {
   makeIntentQuery,
   noul,
 } from "@jeopardy/recognition-sdk";
+import type { DeepReadonly } from "@jeopardy/util";
 
 import {
   INTENT_ACCEPTANCE_THRESHOLD,
@@ -14,8 +15,6 @@ import {
 
 import type { IdentifiedUtteranceEvent } from "#lib/hooks/voice-intent.ts";
 import { onVoiceIntent } from "#lib/hooks/voice-intent.ts";
-
-import type { DeepReadonly } from "#lib/util/types.ts";
 
 type IntentHandler<TIntent> = (intent: TIntent) => void | Promise<void>;
 

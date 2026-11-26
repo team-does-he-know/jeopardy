@@ -24,6 +24,8 @@ export type {
 export { makeVoicePrintRegistry } from "./voice-print-registry";
 
 export type {
+  SpeechEndCallback,
+  SpeechStartCallback,
   UtteranceCallback,
   UtteranceEvent,
   VoiceEnrollmentOptions,
