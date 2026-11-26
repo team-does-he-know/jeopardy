@@ -2,17 +2,35 @@
   import { goto } from "$app/navigation";
 
   import { paths } from "#lib/game/paths.ts";
-  import { gameSession } from "#lib/game/session.ts";
+  import { gameSession, isChampion } from "#lib/game/session.ts";
 
-  import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+  import Headline from "#lib/components/Headline.svelte";
+  import HeadlineExclamation from "#lib/components/HeadlineExclamation.svelte";
+  import HeadlineHero from "#lib/components/HeadlineHero.svelte";
+  import HeadlineLead from "#lib/components/HeadlineLead.svelte";
+  import PromptText from "#lib/components/PromptText.svelte";
+  import Standing from "#lib/components/Standing.svelte";
+  import Standings from "#lib/components/Standings.svelte";
+  import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
-  import { money } from "#lib/util/format.ts";
-
-  const champions = $derived(
-    gameSession.isGameOver
-      ? gameSession.getStandings().filter((standing) => standing.rank === 1)
-      : [],
+  const standings = $derived(
+    gameSession.isGameOver ? gameSession.getStandings() : [],
   );
+
+  const headlineText = $derived.by(() => {
+    const champions = standings.filter(isChampion);
+
+    switch (champions.length) {
+      case 0:
+        return "No winner";
+
+      case 1:
+        return `${champions[0]?.name} wins`;
+
+      default:
+        return "It's a tie";
+    }
+  });
 
   function playAgain() {
     gameSession.end();
@@ -27,85 +45,56 @@
 </script>
 
 {#if gameSession.isGameOver}
-  <div class="game-over">
-    <h2 class="shadowed">
-      {champions.length === 1
-        ? `${champions[0]?.name} wins!`
-        : "It's a tie!"}
-    </h2>
+  <div class="game-over-screen">
+    <TitleScreenBackground />
 
-    <div class="finals">
-      {#each jeopardyEngine.state?.players ?? [] as player (player.id)}
-        <div class="final-row">
-          <span class="final-name shadowed">{player.name}</span>
-          <span class="final shadowed" class:negative={player.score < 0}>
-            {money(player.score)}
-          </span>
-        </div>
-      {/each}
+    <div class="summary">
+      <HeadlineHero>
+        <HeadlineLead animate>Game Over</HeadlineLead>
+
+        <Headline animate>
+          {headlineText}<HeadlineExclamation />
+        </Headline>
+      </HeadlineHero>
+
+      <Standings>
+        {#each standings as standing (standing.playerId)}
+          <Standing {standing} />
+        {/each}
+      </Standings>
     </div>
 
-    <button onclick={playAgain}>Play again</button>
+    <PromptText text={"Ready for another game?"} />
   </div>
 {/if}
 
 <style>
-  .game-over {
+  .game-over-screen {
     display: flex;
+    position: relative;
 
     flex-direction: column;
     align-items: center;
     justify-content: center;
 
-    gap: 3cqh;
-
+    gap: 7.5cqh;
     height: 100%;
-    padding-bottom: 12cqh;
+    padding: 4cqh 6cqw 12cqh;
 
-    background: rgb(0 5 105 / 0.88);
+    & > :global(.prompt-text) {
+      z-index: var(--layer-1);
+    }
   }
 
-  .game-over h2 {
-    margin: 0;
-    font-weight: 400;
-    font-size: 8cqh;
-    letter-spacing: 0.04em;
-  }
-
-  .finals {
+  .summary {
     display: flex;
-    gap: 8cqw;
-  }
 
-  .final-row {
-    display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1cqh;
-  }
 
-  .final-name {
-    font-family: var(--clue);
-    font-size: 4cqh;
-  }
+    gap: 3cqh;
+    width: 100%;
 
-  .final {
-    margin: 0;
-    font-size: 12cqh;
-    color: var(--gold);
-  }
-
-  .final.negative {
-    color: var(--wrong);
-  }
-
-  .game-over button {
-    padding: 1.6cqh 5cqw;
-    font-size: 4.5cqh;
-    letter-spacing: 0.08em;
-    color: var(--jeopardy-navy);
-    background: var(--gold);
-    border: 0.5cqh solid #000;
-    box-shadow: 0.6cqh 0.6cqh 0 #000;
+    z-index: var(--layer-1);
   }
 </style>
