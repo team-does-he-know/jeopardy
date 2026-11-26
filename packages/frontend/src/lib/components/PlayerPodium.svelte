@@ -12,6 +12,7 @@
   import { money } from "#lib/util/format.ts";
 
   import PlayerPodiumPointer from "#lib/components/PlayerPodiumPointer.svelte";
+  import PlayerPodiumTextBox from "#lib/components/PlayerPodiumTextBox.svelte";
 
   const PodiumState = {
     STATE_ACTIVE: "active",
@@ -25,9 +26,11 @@
 
   interface Props {
     readonly player: Player;
+
+    readonly text?: string | null;
   }
 
-  let { player }: Props = $props();
+  let { player, text = null }: Props = $props();
 
   const attempt = $derived(
     activeClue.attempts.find((entry) => entry.playerId === player.id) ?? null,
@@ -36,6 +39,8 @@
   const hasTried = $derived(
     attempt !== null || activeClue.hasPassed(player.id),
   );
+
+  const trimmedText = $derived(text?.trim() ?? "");
 
   const podiumState = $derived.by<PodiumState>(() => {
     const { state: engineState } = jeopardyEngine;
@@ -81,7 +86,11 @@
   class:blink-incorrect={attempt?.correct === false}
   data-state={podiumState}
 >
-  <PlayerPodiumPointer active={podiumState === PodiumState.STATE_ACTIVE} />
+  {#if trimmedText}
+    <PlayerPodiumTextBox>{trimmedText}</PlayerPodiumTextBox>
+  {:else}
+    <PlayerPodiumPointer active={podiumState === PodiumState.STATE_ACTIVE} />
+  {/if}
 
   <div class="light"></div>
   <div class="score">
