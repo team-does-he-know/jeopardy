@@ -1,12 +1,57 @@
 <script lang="ts">
+  import { getCSSDuration } from "@jeopardy/util";
+  import { onMount } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
+
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
+  import { voiceTracker } from "#lib/services/voice-tracker.ts";
 
   import PlayerPodium from "#lib/components/PlayerPodium.svelte";
+
+  interface SpokenUtterance {
+    readonly text: string;
+
+    readonly timer: ReturnType<typeof setTimeout>;
+  }
+
+  const utterances = new SvelteMap<string, SpokenUtterance>();
+
+  onMount(() => {
+    const displayDuration = getCSSDuration("--duration-glacial-1");
+
+    const subscription = voiceTracker.EVENT_UTTERANCE.subscribe(
+      ({ text, voicePrintIdentifier }) => {
+        const trimmedText = text.trim();
+
+        if (!voicePrintIdentifier || !trimmedText) {
+          return;
+        }
+
+        clearTimeout(utterances.get(voicePrintIdentifier)?.timer);
+
+        const timer = setTimeout(() => {
+          utterances.delete(voicePrintIdentifier);
+        }, displayDuration);
+
+        utterances.set(voicePrintIdentifier, { text: trimmedText, timer });
+      },
+    );
+
+    return () => {
+      subscription[Symbol.dispose]();
+
+      for (const { timer } of utterances.values()) {
+        clearTimeout(timer);
+      }
+
+      utterances.clear();
+    };
+  });
 </script>
 
 <div class="player-podiums">
   {#each jeopardyEngine.state?.players ?? [] as player (player.id)}
-    <PlayerPodium {player} />
+    <PlayerPodium {player} text={utterances.get(player.id)?.text} />
   {/each}
 </div>
 

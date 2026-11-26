@@ -42,7 +42,8 @@
     border: var(--textbox-border);
     border-radius: var(--radius-2);
 
-    box-shadow: inset 0 var(--border-size-1) 0 rgb(from var(--white) r g b / 12%);
+    box-shadow: inset 0 var(--border-size-1) 0
+      rgb(from var(--white) r g b / 12%);
     filter: drop-shadow(0 6cqh 12cqh rgb(from var(--black) r g b / 85%))
       drop-shadow(
         0 0 var(--size-fluid-1) lch(from var(--podium-glow) l c h / 65%)
