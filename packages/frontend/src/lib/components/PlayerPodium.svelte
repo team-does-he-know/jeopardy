@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { Player } from "@jeopardy/game-engine";
 
+  import { page } from "$app/state";
+
   import { fitText } from "#lib/actions/fit-text.ts";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
-  import { gameSession } from "#lib/game/session.ts";
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
@@ -32,16 +33,45 @@
     activeClue.attempts.find((entry) => entry.playerId === player.id) ?? null,
   );
 
-  const state = $derived.by<PodiumState>(() => {
-    const controlPlayerId = jeopardyEngine.state?.controlPlayerId;
+  const hasTried = $derived(
+    attempt !== null || activeClue.hasPassed(player.id),
+  );
 
-    if (gameSession.isGameOver || !controlPlayerId) {
+  const state = $derived.by<PodiumState>(() => {
+    const { state: engineState } = jeopardyEngine;
+
+    if (page.route.id === "/(app)") {
       return PodiumState.STATE_NEUTRAL;
     }
 
-    return !attempt && player.id === controlPlayerId
-      ? PodiumState.STATE_ACTIVE
-      : PodiumState.STATE_INACTIVE;
+    if (!engineState?.controlPlayerId) {
+      return PodiumState.STATE_INACTIVE;
+    }
+
+    switch (engineState.phase) {
+      case "answering":
+        return player.id === engineState.activeClue?.answeringPlayerId
+          ? PodiumState.STATE_ACTIVE
+          : PodiumState.STATE_INACTIVE;
+
+      case "buzzersOpen":
+        return hasTried
+          ? PodiumState.STATE_INACTIVE
+          : PodiumState.STATE_NEUTRAL;
+
+      case "gameOver":
+        return activeClue.current
+          ? PodiumState.STATE_INACTIVE
+          : PodiumState.STATE_NEUTRAL;
+
+      case "selecting":
+        return !activeClue.current && player.id === engineState.controlPlayerId
+          ? PodiumState.STATE_ACTIVE
+          : PodiumState.STATE_INACTIVE;
+
+      default:
+        return PodiumState.STATE_INACTIVE;
+    }
   });
 </script>
 
