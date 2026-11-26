@@ -21,6 +21,26 @@
 }
 
 @font-face {
+  src: url("/fonts/Fraunces-VariableFont_SOFT,WONK,opsz,wght.ttf")
+    format("truetype");
+
+  font-family: "Fraunces";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  src: url("/fonts/Fraunces-Italic-VariableFont_SOFT,WONK,opsz,wght.ttf")
+    format("truetype");
+
+  font-family: "Fraunces";
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
   src: url("/fonts/Oswald-VariableFont_wght.ttf") format("truetype");
 
   font-family: "Oswald";
@@ -95,11 +115,12 @@
   --duration-glacial-2: 5000ms;
 
   /*
-    Creating separate font stacks for Anton, Caveat, and Oswald using Open Props'
-    font stacks.
+    Creating separate font stacks for Anton, Caveat, Fraunces, and Oswald
+    using Open Props' font stacks.
   */
   --font-anton: "Anton", var(--font-industrial);
   --font-caveat: "Caveat", var(--font-handwritten);
+  --font-fraunces: "Fraunces", var(--font-transitional);
   --font-oswald: "Oswald", var(--font-industrial);
 
   --text-drop-shadow-color: rgb(37, 38, 39);
