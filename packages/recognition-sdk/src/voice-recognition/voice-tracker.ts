@@ -43,7 +43,7 @@ const SAMPLE_RATE = 16000;
 
 const SHERPA_VIRTUAL_MODEL_NAME = "speaker.onnx";
 
-const MOONSHINE_STREAMING_FILES = [
+export const MOONSHINE_STREAMING_FILES = [
   "adapter.ort",
   "cross_kv.ort",
   "decoder_kv.ort",

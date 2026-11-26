@@ -32,4 +32,4 @@ export type {
   VoiceTracker,
   VoiceTrackerOptions,
 } from "./voice-tracker";
-export { makeVoiceTracker } from "./voice-tracker";
+export { MOONSHINE_STREAMING_FILES, makeVoiceTracker } from "./voice-tracker";
