@@ -1,5 +1,7 @@
 import type { Clue, JeopardyEngine } from "@jeopardy/game-engine";
 
+import { SvelteSet } from "svelte/reactivity";
+
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
 import type { DeepReadonly } from "#lib/util/types.ts";
@@ -18,7 +20,7 @@ let attempts = $state.raw<readonly Attempt[]>([]);
 
 let current = $state.raw<DeepReadonly<Clue> | null>(null);
 
-const passedPlayerIds = new Set<string>();
+const passedPlayerIds = new SvelteSet<string>();
 
 function finishIfNoBuzzersLeft(engine: JeopardyEngine): void {
   const { activeClue } = jeopardyEngine.state ?? {};
@@ -88,6 +90,10 @@ export const activeClue = {
 
   finish(): void {
     resetClueState();
+  },
+
+  hasPassed(playerId: string): boolean {
+    return passedPlayerIds.has(playerId);
   },
 
   openBuzzers(): void {
