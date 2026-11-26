@@ -7,8 +7,8 @@
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
-  import IdentificationText from "#lib/components/IdentificationText.svelte";
   import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
+  import PromptText from "#lib/components/PromptText.svelte";
   import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
   gameSession.reset();
@@ -49,7 +49,7 @@
   <TitleScreenBackground />
 
   <JeopardyLogo />
-  <IdentificationText />
+  <PromptText text="Please identify all players." />
 </div>
 
 <style>
