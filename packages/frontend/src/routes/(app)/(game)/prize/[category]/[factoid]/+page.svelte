@@ -3,12 +3,13 @@
 
   import { goto } from "$app/navigation";
 
+  import { getCSSDuration } from "@jeopardy/util";
+
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { paths } from "#lib/game/paths.ts";
 
   import { onViewTransitionEnd } from "#lib/hooks/view-transition.ts";
 
-  import { getCSSDuration } from "#lib/util/css.ts";
   import { money } from "#lib/util/format.ts";
 
   import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";

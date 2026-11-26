@@ -4,11 +4,10 @@ import type {
   Round,
   Standing,
 } from "@jeopardy/game-engine";
+import type { DeepReadonly } from "@jeopardy/util";
+import { pickElement } from "@jeopardy/util";
 
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
-
-import { pickElement } from "#lib/util/random.ts";
-import type { DeepReadonly } from "#lib/util/types.ts";
 
 import { pickRandomBoard } from "./board.ts";
 import { activeClue } from "./clue.svelte.ts";

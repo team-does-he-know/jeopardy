@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
-import type { Event, EventCallback } from "./event";
-import { makeEvent } from "./event";
+import type { Event, EventCallback } from "@jeopardy/util";
+import { makeEvent } from "@jeopardy/util";
 
 import microphoneAudioCaptureWorkletURL from "./microphone-audio-capture.worklet.ts?worker&url";
 

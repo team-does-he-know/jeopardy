@@ -7,11 +7,10 @@
     VoiceEnrollmentSession,
     VoicePrintIdentifier,
   } from "@jeopardy/recognition-sdk";
+  import { downloadFile, makeRandomNumberGenerator } from "@jeopardy/util";
 
-  import { makeRandomNumberGenerator } from "#lib/util/random.ts";
   import { voicePrintRegistry } from "#lib/services/voice-print-registry.ts";
   import { voiceTracker } from "#lib/services/voice-tracker.ts";
-  import { downloadFile } from "#lib/util/download.ts";
 
   interface EnrollmentDirection {
     readonly instruction: string;

@@ -1,10 +1,9 @@
 import type { Clue, JeopardyEngine } from "@jeopardy/game-engine";
+import type { DeepReadonly } from "@jeopardy/util";
 
 import { SvelteSet } from "svelte/reactivity";
 
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
-
-import type { DeepReadonly } from "#lib/util/types.ts";
 
 export interface Attempt {
   readonly correct: boolean;

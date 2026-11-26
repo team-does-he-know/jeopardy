@@ -1,3 +1,5 @@
+import type { Event, EventCallback } from "@jeopardy/util";
+import { makeEvent } from "@jeopardy/util";
 import type {
   InMemoryDB,
   SpeakerIdentificationModule,
@@ -6,9 +8,6 @@ import {
   createInMemoryDB,
   initSpeakerIdentificationModule,
 } from "@sherpaw/speaker-identification";
-
-import type { Event, EventCallback } from "../util/event";
-import { makeEvent } from "../util/event";
 
 export type VoicePrintClearCallback = EventCallback<void>;
 

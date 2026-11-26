@@ -1,3 +1,10 @@
+import type {
+  Event,
+  EventCallback,
+  EventSubscription,
+  ResourceLoader,
+} from "@jeopardy/util";
+import { makeEvent } from "@jeopardy/util";
 import type { Stream, TranscriptLine } from "@moonshine-ai/moonshine-wasm";
 import { ModelArch, Transcriber } from "@moonshine-ai/moonshine-wasm";
 import { loadVirtualData } from "@sherpaw/preloader";
@@ -12,11 +19,8 @@ import {
 
 import type { AudioRingBuffer } from "../util/audio-ring-buffer";
 import { makeAudioRingBuffer } from "../util/audio-ring-buffer";
-import type { Event, EventCallback, EventSubscription } from "../util/event";
-import { makeEvent } from "../util/event";
 import type { MicrophoneAudioCapture } from "../util/microphone-audio-capture";
 import { makeMicrophoneAudioCapture } from "../util/microphone-audio-capture";
-import type { ResourceLoader } from "../util/resource-loader";
 
 import type {
   VoiceEnrollmentSession,

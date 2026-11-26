@@ -1,4 +1,4 @@
-import { makeResourceLoader } from "@jeopardy/recognition-sdk";
+import { makeResourceLoader } from "@jeopardy/util";
 
 import { MODELS_BASE_URL } from "#lib/config.ts";
 
