@@ -23,7 +23,7 @@
 <style>
   .title-background {
     /*
-      Try to define when `JeopardyLogo` finishes and `IdentiticationText` finishes
+      Try to define when `Headline` finishes and `PromptText` finishes
       sliding and bouncing in, respectively.
     */
 

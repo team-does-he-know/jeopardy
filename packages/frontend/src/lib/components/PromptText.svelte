@@ -2,18 +2,17 @@
   interface Props {
     readonly animate?: boolean;
 
-    readonly text?: string;
+    readonly text: string;
   }
 
-  let { animate = true, text = "Please identify all players." }: Props =
-    $props();
+  let { animate = true, text }: Props = $props();
 
   let characters = $derived(
     [...text].map((character) => (character === " " ? "\u00A0" : character)),
   );
 </script>
 
-<p class="identification-text" class:animate>
+<p class="prompt-text" class:animate>
   {#each characters as character, index (index)}
     <span class="character-outer-wrapper" style:--index={index}>
       <span class="character-inner-wrapper">
@@ -24,7 +23,7 @@
 </p>
 
 <style>
-  .identification-text {
+  .prompt-text {
     --base-bounce-delay: var(--duration-deliberate-1);
     --bounce-duration: var(--duration-gentle-2);
     --character-stagger: var(--duration-rapid-1);
@@ -33,7 +32,7 @@
 
     color: var(--cobalt-0);
     font-family: var(--font-oswald);
-    font-size: var(--size-fluid-3);
+    font-size: 3cqh;
     font-weight: var(--font-weight-5);
     letter-spacing: var(--font-letterspacing-4);
     text-align: center;
@@ -56,7 +55,7 @@
     display: inline-block;
   }
 
-  .identification-text.animate {
+  .prompt-text.animate {
     & .character-outer-wrapper {
       opacity: 0;
 

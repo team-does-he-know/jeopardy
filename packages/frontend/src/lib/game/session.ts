@@ -111,3 +111,7 @@ export const gameSession = {
     engine.start(firstControlPlayerId);
   },
 } as const;
+
+export function isChampion(standing: Readonly<Standing>): boolean {
+  return standing.rank === 1 && standing.score > 0;
+}

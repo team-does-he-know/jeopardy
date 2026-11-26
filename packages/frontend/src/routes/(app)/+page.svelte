@@ -7,8 +7,9 @@
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
-  import IdentificationText from "#lib/components/IdentificationText.svelte";
-  import JeopardyLogo from "#lib/components/JeopardyLogo.svelte";
+  import Headline from "#lib/components/Headline.svelte";
+  import HeadlineExclamation from "#lib/components/HeadlineExclamation.svelte";
+  import PromptText from "#lib/components/PromptText.svelte";
   import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
   gameSession.reset();
@@ -48,8 +49,11 @@
 <div class="title-screen">
   <TitleScreenBackground />
 
-  <JeopardyLogo />
-  <IdentificationText />
+  <Headline animate>
+    JEOPARDY<HeadlineExclamation />
+  </Headline>
+
+  <PromptText text="Please identify all players." />
 </div>
 
 <style>
@@ -60,7 +64,7 @@
     align-items: center;
     justify-content: center;
 
-    gap: var(--size-fluid-5);
+    gap: 7.5cqh;
 
     height: 100%;
   }

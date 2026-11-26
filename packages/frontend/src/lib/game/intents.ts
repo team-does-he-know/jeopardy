@@ -46,6 +46,8 @@ export type BoardScreenIntent = VoiceIntentBase<"selectClue"> & {
   readonly value: number;
 };
 
+export type GameOverScreenIntent = VoiceIntentBase<"wantsToPlayAgain">;
+
 export type TitleScreenIntent =
   | (VoiceIntentBase<"wantsToJoin"> & {
       readonly name: string;
@@ -65,6 +67,15 @@ const buzzIntentQuery = makeIntentQuery(
   ),
   noul(
     "Is the speaker making casual commentary about difficulty, thinking aloud, or saying a trivia answer instead of explicitly buzzing in or passing? Ignore capitalization and punctuation.",
+  ),
+);
+
+const gameOverScreenIntentQuery = makeIntentQuery(
+  noul(
+    "Is the speaker explicitly asking to play again or start a new game (ex. 'Let's play again!', 'start a new game', 'another round', 'one more game', 'run it back', 'we're ready for another game')? Ignore typos, capitalization, and punctuation.",
+  ),
+  noul(
+    "Is the speaker making casual chatter, celebrating, or declining instead of asking to play again or start another round? Ignore capitalization and punctuation.",
   ),
 );
 
@@ -281,6 +292,27 @@ export function onBoardScreenIntents(
         type: "selectClue",
         value: clue.value,
       });
+    },
+  );
+}
+
+export function onGameOverScreenIntents(
+  onIntent: IntentHandler<GameOverScreenIntent>,
+): void {
+  onVoiceIntent(
+    gameOverScreenIntentQuery,
+    ([playAgainCommand, neither], { text, voicePrintIdentifier }) => {
+      if (neither.noul >= INTENT_REJECTION_THRESHOLD) {
+        return;
+      }
+
+      if (playAgainCommand.noul >= INTENT_ACCEPTANCE_THRESHOLD) {
+        return onIntent({
+          text,
+          voicePrintIdentifier,
+          type: "wantsToPlayAgain",
+        });
+      }
     },
   );
 }
