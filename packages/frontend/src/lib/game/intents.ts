@@ -107,9 +107,9 @@ function makeAnswerIntentQuery(clue: DeepReadonly<Clue>) {
       "Is the speaker asking to pass, skip, or saying they don't know (ex. 'pass', 'I pass', 'skip', 'I don't know', 'no idea')? Ignore typos, capitalization, and punctuation.",
     ),
     choice(
-      `Does the speaker ask ${acceptedResponses} with a matching question word (who/what/where)? Ignore verb tense, capitalization, and punctuation.`,
+      `Does the speaker ask ${acceptedResponses} with a matching question word (who/what/where)? Ignore spelling, verb tense, capitalization, and punctuation.`,
       {
-        correctAnswer: `Asks ${acceptedResponses} or an equivalent question with any verb tense or connectives (is/was/are/were, a/the).`,
+        correctAnswer: `Asks ${acceptedResponses} or a spoken homophone or alternate spelling with any verb tense or connectives (is/was/are/were, a/the).`,
         incorrectAnswer:
           "Different entity, wrong entity, not a question, or wrong question word (like 'what' for a person).",
       },
@@ -238,12 +238,13 @@ export function onAnswerScreenIntents(
         });
       }
 
-      const pickedAnswerChoice = pickConfidentChoice(answerChoice);
-
-      if (pickedAnswerChoice) {
+      if (
+        answerChoice.probabilities[answerChoice.choice] >=
+        INTENT_ACCEPTANCE_THRESHOLD
+      ) {
         return onIntent({
           text,
-          type: pickedAnswerChoice,
+          type: answerChoice.choice,
           voicePrintIdentifier,
         });
       }
