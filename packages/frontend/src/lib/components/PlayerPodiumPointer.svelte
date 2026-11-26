@@ -32,8 +32,9 @@
     transform: translate(-50%, calc(var(--size-fluid-1) * -1));
 
     transition:
-      opacity var(--duration-slow-2) var(--ease-2),
-      transform var(--duration-deliberate-1) var(--ease-out-4);
+      opacity var(--duration-slow-2) var(--ease-2) var(--podium-delay, 0s),
+      transform var(--duration-deliberate-1) var(--ease-out-4)
+        var(--podium-delay, 0s);
 
     &.active {
       opacity: 1;

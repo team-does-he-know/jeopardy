@@ -1,10 +1,11 @@
 <script lang="ts">
   import type { Player } from "@jeopardy/game-engine";
 
+  import { page } from "$app/state";
+
   import { fitText } from "#lib/actions/fit-text.ts";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
-  import { gameSession } from "#lib/game/session.ts";
 
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
@@ -32,16 +33,45 @@
     activeClue.attempts.find((entry) => entry.playerId === player.id) ?? null,
   );
 
-  const state = $derived.by<PodiumState>(() => {
-    const controlPlayerId = jeopardyEngine.state?.controlPlayerId;
+  const hasTried = $derived(
+    attempt !== null || activeClue.hasPassed(player.id),
+  );
 
-    if (gameSession.isGameOver || !controlPlayerId) {
+  const podiumState = $derived.by<PodiumState>(() => {
+    const { state: engineState } = jeopardyEngine;
+
+    if (page.route.id === "/(app)") {
       return PodiumState.STATE_NEUTRAL;
     }
 
-    return !attempt && player.id === controlPlayerId
-      ? PodiumState.STATE_ACTIVE
-      : PodiumState.STATE_INACTIVE;
+    if (!engineState?.controlPlayerId) {
+      return PodiumState.STATE_INACTIVE;
+    }
+
+    switch (engineState.phase) {
+      case "answering":
+        return player.id === engineState.activeClue?.answeringPlayerId
+          ? PodiumState.STATE_ACTIVE
+          : PodiumState.STATE_INACTIVE;
+
+      case "buzzersOpen":
+        return hasTried
+          ? PodiumState.STATE_INACTIVE
+          : PodiumState.STATE_NEUTRAL;
+
+      case "gameOver":
+        return activeClue.current
+          ? PodiumState.STATE_INACTIVE
+          : PodiumState.STATE_NEUTRAL;
+
+      case "selecting":
+        return !activeClue.current && player.id === engineState.controlPlayerId
+          ? PodiumState.STATE_ACTIVE
+          : PodiumState.STATE_INACTIVE;
+
+      default:
+        return PodiumState.STATE_INACTIVE;
+    }
   });
 </script>
 
@@ -49,9 +79,9 @@
   class="podium"
   class:blink-correct={attempt?.correct}
   class:blink-incorrect={attempt?.correct === false}
-  data-state={state}
+  data-state={podiumState}
 >
-  <PlayerPodiumPointer active={state === PodiumState.STATE_ACTIVE} />
+  <PlayerPodiumPointer active={podiumState === PodiumState.STATE_ACTIVE} />
 
   <div class="light"></div>
   <div class="score">
@@ -80,6 +110,8 @@
   }
 
   .podium {
+    --podium-blink-duration: var(--duration-deliberate-2);
+    --podium-delay: 0s;
     --podium-duration: var(--duration-deliberate-1);
     --podium-ease: var(--ease-out-4);
     --podium-gap: calc(var(--size-fluid-1) * 0.25);
@@ -108,11 +140,11 @@
     transform: scale(1);
     transform-origin: bottom center;
     transition:
-      --podium-glow var(--podium-duration) var(--ease-2),
-      --podium-outline var(--podium-duration) var(--ease-2),
-      filter var(--podium-duration) var(--podium-ease),
-      opacity var(--podium-duration) var(--podium-ease),
-      transform var(--podium-duration) var(--podium-ease);
+      --podium-glow var(--podium-duration) var(--ease-2) var(--podium-delay),
+      --podium-outline var(--podium-duration) var(--ease-2) var(--podium-delay),
+      filter var(--podium-duration) var(--podium-ease) var(--podium-delay),
+      opacity var(--podium-duration) var(--podium-ease) var(--podium-delay),
+      transform var(--podium-duration) var(--podium-ease) var(--podium-delay);
 
     &[data-state="active"] {
       --podium-glow: lch(from var(--amber-5) l c h / 25%);
@@ -139,13 +171,20 @@
       transform: scale(0.82);
     }
 
+    &.blink-correct,
+    &.blink-incorrect {
+      --podium-delay: calc(
+        var(--podium-blink-duration) + var(--duration-gentle-1)
+      );
+    }
+
     &.blink-correct {
-      animation: podium-blink-correct var(--duration-deliberate-2)
+      animation: podium-blink-correct var(--podium-blink-duration)
         var(--ease-in-out-2);
     }
 
     &.blink-incorrect {
-      animation: podium-blink-incorrect var(--duration-deliberate-2)
+      animation: podium-blink-incorrect var(--podium-blink-duration)
         var(--ease-in-out-2);
     }
   }
@@ -159,8 +198,8 @@
     border-radius: var(--radius-1);
 
     transition:
-      background-color var(--podium-duration) var(--ease-2),
-      box-shadow var(--podium-duration) var(--ease-2);
+      background-color var(--podium-duration) var(--ease-2) var(--podium-delay),
+      box-shadow var(--podium-duration) var(--ease-2) var(--podium-delay);
   }
 
   .score,

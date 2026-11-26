@@ -11,7 +11,7 @@
   import CategoryColumn from "#lib/components/CategoryColumn.svelte";
   import CategoryGrid from "#lib/components/CategoryGrid.svelte";
   import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
-  import CategoryTitleBox from "#lib/components/CategoryTitleBox.svelte";
+  import CategoryTextBox from "#lib/components/CategoryTextBox.svelte";
 
   const isGridAnimated = !gameSession.isStarted;
 
@@ -51,15 +51,15 @@
     <CategoryGrid animate={isGridAnimated} onPullBackEnd={startGame}>
       {#each round.categories as category (category.title)}
         <CategoryColumn>
-          <CategoryTitleBox>{category.title}</CategoryTitleBox>
+          <CategoryTextBox>{category.title}</CategoryTextBox>
 
           {#each category.clues as clue (clue.id)}
             {@const isSelected = activeClue.current?.id === clue.id}
 
             <CategoryPrizeBox
               disabled={clue.used && !isSelected}
-              {isSelected}
               onSelectEnd={handleSelectEnd}
+              {isSelected}
               animate
             >
               {money(clue.value)}

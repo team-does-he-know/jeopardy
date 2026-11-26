@@ -1,13 +1,14 @@
 import type { Clue, JeopardyEngine } from "@jeopardy/game-engine";
 
+import { SvelteSet } from "svelte/reactivity";
+
 import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
 import type { DeepReadonly } from "#lib/util/types.ts";
 
-import type { Judgment } from "./judge.ts";
-import { judgeResponse } from "./judge.ts";
+export interface Attempt {
+  readonly correct: boolean;
 
-export interface Attempt extends Judgment {
   readonly delta: number;
 
   readonly playerId: string;
@@ -19,29 +20,35 @@ let attempts = $state.raw<readonly Attempt[]>([]);
 
 let current = $state.raw<DeepReadonly<Clue> | null>(null);
 
-let judging = $state(false);
+const passedPlayerIds = new SvelteSet<string>();
 
-function applyAnswer(
-  engine: JeopardyEngine,
+function finishIfNoBuzzersLeft(engine: JeopardyEngine): void {
+  const { activeClue } = jeopardyEngine.state ?? {};
+
+  if (engine.phase !== "buzzersOpen" || !activeClue) {
+    return;
+  }
+
+  const hasRemaining = engine.players.some(
+    (player) => !hasTriedClue(player.id, activeClue.attemptedBy),
+  );
+
+  if (!hasRemaining) {
+    engine.timeExpired();
+  }
+}
+
+function hasTriedClue(
   playerId: string,
-  response: string | null,
-  judgment: Judgment,
-): void {
-  const previousScore = engine.getPlayer(playerId).score;
+  attemptedBy: readonly string[],
+): boolean {
+  return attemptedBy.includes(playerId) || passedPlayerIds.has(playerId);
+}
 
-  engine.ruleAnswer(judgment.correct, response);
-
-  const delta = engine.getPlayer(playerId).score - previousScore;
-
-  attempts = [
-    ...attempts,
-    {
-      ...judgment,
-      delta,
-      playerId,
-      response,
-    },
-  ];
+function resetClueState(nextClue: DeepReadonly<Clue> | null = null): void {
+  attempts = [];
+  current = nextClue ? { ...nextClue } : null;
+  passedPlayerIds.clear();
 }
 
 export const activeClue = {
@@ -53,14 +60,14 @@ export const activeClue = {
     return current;
   },
 
-  get judging(): boolean {
-    return judging;
+  get isResolved(): boolean {
+    return current !== null && !jeopardyEngine.state?.activeClue;
   },
 
   buzz(playerId: string): boolean {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
-    if (!engine || judging) {
+    if (!engine || passedPlayerIds.has(playerId)) {
       return false;
     }
 
@@ -72,29 +79,90 @@ export const activeClue = {
   },
 
   canBuzz(playerId: string): boolean {
-    if (judging || jeopardyEngine.state?.phase !== "buzzersOpen") {
+    const { instance: engine, state } = jeopardyEngine;
+
+    if (state?.phase !== "buzzersOpen" || passedPlayerIds.has(playerId)) {
       return false;
     }
 
-    return jeopardyEngine.instance?.canBuzz(playerId) ?? false;
+    return engine?.canBuzz(playerId) ?? false;
   },
 
   finish(): void {
-    attempts = [];
-    current = null;
-    judging = false;
+    resetClueState();
+  },
+
+  hasPassed(playerId: string): boolean {
+    return passedPlayerIds.has(playerId);
   },
 
   openBuzzers(): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (engine?.phase === "reading") {
       engine.openBuzzers();
     }
   },
 
+  pass(playerId: string): void {
+    const { instance: engine, state } = jeopardyEngine;
+
+    if (!engine) {
+      return;
+    }
+
+    switch (engine.phase) {
+      case "answering":
+      case "dailyDoubleAnswer":
+        activeClue.ruleAnswer(playerId, false);
+        return;
+
+      case "buzzersOpen": {
+        const active = state?.activeClue;
+
+        if (!active || hasTriedClue(playerId, active.attemptedBy)) {
+          return;
+        }
+
+        passedPlayerIds.add(playerId);
+        finishIfNoBuzzersLeft(engine);
+        return;
+      }
+    }
+  },
+
+  ruleAnswer(
+    playerId: string,
+    correct: boolean,
+    response: string | null = null,
+  ): void {
+    const { instance: engine } = jeopardyEngine;
+
+    if (!engine || engine.answeringPlayerId !== playerId) {
+      return;
+    }
+
+    const previousScore = engine.getPlayer(playerId).score;
+
+    engine.ruleAnswer(correct, response);
+
+    const delta = engine.getPlayer(playerId).score - previousScore;
+
+    attempts = [
+      ...attempts,
+      {
+        correct,
+        delta,
+        playerId,
+        response,
+      },
+    ];
+
+    finishIfNoBuzzersLeft(engine);
+  },
+
   selectAt(categoryIndex: number, rowIndex: number): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
     if (!engine || engine.phase !== "selecting" || !engine.controlPlayerId) {
       return;
@@ -113,65 +181,23 @@ export const activeClue = {
       rowIndex,
     );
 
-    attempts = [];
-    current = { ...selectedClue };
-  },
-
-  async submitAnswer(
-    playerId: string,
-    response: string,
-  ): Promise<Judgment | null> {
-    const engine = jeopardyEngine.instance;
-
-    if (!engine || judging || engine.answeringPlayerId !== playerId) {
-      return null;
-    }
-
-    const targetClue = engine.getActiveClue();
-
-    if (!targetClue) {
-      return null;
-    }
-
-    judging = true;
-
-    try {
-      const judgment = await judgeResponse(
-        response,
-        targetClue.response,
-        targetClue.alternates,
-      );
-
-      // The game may have moved on while the model was thinking.
-      if (
-        jeopardyEngine.instance !== engine ||
-        engine.answeringPlayerId !== playerId
-      ) {
-        return null;
-      }
-
-      applyAnswer(engine, playerId, response, judgment);
-
-      return judgment;
-    } finally {
-      judging = false;
-    }
+    resetClueState(selectedClue);
   },
 
   timeExpired(): void {
-    const engine = jeopardyEngine.instance;
+    const { instance: engine } = jeopardyEngine;
 
-    if (!engine || judging) {
+    if (!engine) {
       return;
     }
 
     switch (engine.phase) {
       case "answering":
       case "dailyDoubleAnswer": {
-        const answeringPlayerId = engine.answeringPlayerId;
+        const { answeringPlayerId } = engine;
 
         if (answeringPlayerId) {
-          applyAnswer(engine, answeringPlayerId, null, { correct: false });
+          activeClue.ruleAnswer(answeringPlayerId, false);
         }
 
         return;
