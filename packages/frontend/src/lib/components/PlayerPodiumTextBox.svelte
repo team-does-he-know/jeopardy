@@ -72,8 +72,12 @@
   }
 
   .content {
-    display: block;
+    display: -webkit-box;
     position: relative;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
 
     color: var(--white);
     font-family: var(--font-oswald);
@@ -81,11 +85,12 @@
     font-weight: var(--font-weight-7);
     letter-spacing: var(--font-letterspacing-1);
     line-height: var(--font-lineheight-1);
-
-    overflow-wrap: anywhere;
     text-align: center;
     text-shadow: var(--text-drop-shadow-1);
     text-wrap: balance;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
 
     z-index: 1;
   }
