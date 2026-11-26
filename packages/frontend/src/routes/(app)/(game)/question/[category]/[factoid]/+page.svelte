@@ -35,4 +35,18 @@
 
     height: 100%;
   }
+
+  :global(
+    :root:active-view-transition-type(from-question):active-view-transition-type(
+      to-board
+    )
+  ) {
+    & .question-screen {
+      view-transition-name: returning-question;
+    }
+
+    & :global(.category-text) {
+      view-transition-name: returning-question-text;
+    }
+  }
 </style>

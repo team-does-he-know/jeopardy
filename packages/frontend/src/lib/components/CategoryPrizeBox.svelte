@@ -10,6 +10,8 @@
 
     readonly disabled?: boolean;
 
+    readonly isReturning?: boolean;
+
     readonly isSelected?: boolean;
 
     readonly onSelectEnd?: () => void;
@@ -19,12 +21,13 @@
     animate = false,
     children,
     disabled = false,
+    isReturning = false,
     isSelected = false,
     onSelectEnd,
   }: Props = $props();
 </script>
 
-<CategoryBox {animate} {isSelected} {onSelectEnd}>
+<CategoryBox {animate} {isReturning} {isSelected} {onSelectEnd}>
   <span class="category-prize-box" class:disabled>
     {@render children?.()}
   </span>

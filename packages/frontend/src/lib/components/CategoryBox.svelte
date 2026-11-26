@@ -11,6 +11,8 @@
 
     readonly children?: Snippet;
 
+    readonly isReturning?: boolean;
+
     readonly isSelected?: boolean;
 
     readonly onSelectEnd?: () => void;
@@ -19,6 +21,7 @@
   let {
     animate = false,
     children,
+    isReturning = false,
     isSelected = false,
     onSelectEnd,
   }: Props = $props();
@@ -39,6 +42,7 @@
 <div
   class="category-box"
   class:animate
+  class:returning={isReturning}
   class:selected={isSelected}
   data-row={rowIndex ?? undefined}
   style:--row={rowIndex ?? 0}

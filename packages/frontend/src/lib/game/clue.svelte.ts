@@ -19,6 +19,8 @@ let attempts = $state.raw<readonly Attempt[]>([]);
 
 let current = $state.raw<DeepReadonly<Clue> | null>(null);
 
+let lastId = $state.raw<string | null>(null);
+
 const passedPlayerIds = new SvelteSet<string>();
 
 function finishIfNoBuzzersLeft(engine: JeopardyEngine): void {
@@ -46,6 +48,7 @@ function hasTriedClue(
 
 function resetClueState(nextClue: DeepReadonly<Clue> | null = null): void {
   attempts = [];
+  lastId = nextClue ? null : (current?.id ?? null);
   current = nextClue ? { ...nextClue } : null;
   passedPlayerIds.clear();
 }
@@ -61,6 +64,10 @@ export const activeClue = {
 
   get isResolved(): boolean {
     return current !== null && !jeopardyEngine.state?.activeClue;
+  },
+
+  get lastId(): string | null {
+    return lastId;
   },
 
   buzz(playerId: string): boolean {

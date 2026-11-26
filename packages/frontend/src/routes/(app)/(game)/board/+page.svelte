@@ -54,11 +54,13 @@
           <CategoryTitleBox>{category.title}</CategoryTitleBox>
 
           {#each category.clues as clue (clue.id)}
+            {@const isReturning = activeClue.lastId === clue.id}
             {@const isSelected = activeClue.current?.id === clue.id}
 
             <CategoryPrizeBox
               disabled={clue.used && !isSelected}
               onSelectEnd={handleSelectEnd}
+              {isReturning}
               {isSelected}
               animate
             >
@@ -79,6 +81,37 @@
 
     & :global(.category-box.selected) {
       view-transition-name: selected-prize;
+    }
+  }
+
+  :global(
+    :root:active-view-transition-type(from-question):active-view-transition-type(
+      to-board
+    )
+  ) {
+    & :global(.category-box.returning) {
+      view-transition-name: returning-question;
+    }
+
+    &::view-transition-group(returning-question) {
+      animation-duration: var(--duration-deliberate-2);
+      animation-timing-function: var(--ease-expo-out);
+    }
+
+    &::view-transition-old(returning-question) {
+      display: none;
+    }
+
+    &::view-transition-new(returning-question) {
+      animation: none;
+
+      width: 100%;
+      height: 100%;
+    }
+
+    &::view-transition-old(returning-question-text) {
+      animation-duration: var(--duration-moderate-2);
+      animation-timing-function: var(--ease-out-3);
     }
   }
 </style>
