@@ -1,10 +1,17 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+
   import { goto } from "$app/navigation";
+
+  import { getCSSDuration } from "@jeopardy/util";
 
   import { onTitleScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
 
+  import { onViewTransitionStart } from "#lib/hooks/view-transition.ts";
+
+  import { audio } from "#lib/services/audio.ts";
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import Headline from "#lib/components/Headline.svelte";
@@ -12,7 +19,25 @@
   import PromptText from "#lib/components/PromptText.svelte";
   import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
+  let isFadingOut = false;
+
   gameSession.reset();
+
+  onMount(() => {
+    audio.theme.play();
+
+    return () => {
+      if (!isFadingOut) {
+        audio.theme.stop();
+      }
+    };
+  });
+
+  onViewTransitionStart(() => {
+    isFadingOut = true;
+
+    audio.theme.stop(getCSSDuration("--duration-slow-1"));
+  });
 
   onTitleScreenIntents((intent) => {
     switch (intent.type) {
