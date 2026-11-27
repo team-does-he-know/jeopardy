@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { LayoutProps } from "./$types";
 
+  import { page } from "$app/state";
+
   import PlayerPodiums from "#lib/components/PlayerPodiums.svelte";
   import ResourceGate from "#lib/components/ResourceGate.svelte";
   import VoiceIndicator from "#lib/components/VoiceIndicator.svelte";
@@ -15,8 +17,10 @@
     <VoiceTrackerGate>
       {@render children()}
 
-      <PlayerPodiums />
-      <VoiceIndicator />
+      {#if page.route.id !== "/(app)/presentation"}
+        <PlayerPodiums />
+        <VoiceIndicator />
+      {/if}
     </VoiceTrackerGate>
   </VoicePrintRegistryGate>
 </ResourceGate>
