@@ -34,6 +34,12 @@ export const audio = {
   ),
 
   timesUp: audioPlayer.track(AUDIO_RESOURCES.timesUp),
+
+  welcomeDimitri: audioPlayer.track(AUDIO_RESOURCES.welcomeDimitri),
+
+  welcomeHunter: audioPlayer.track(AUDIO_RESOURCES.welcomeHunter),
+
+  welcomeOz: audioPlayer.track(AUDIO_RESOURCES.welcomeOz),
 } as const;
 
 voiceTracker.EVENT_SPEECH_START.subscribe(() => {
