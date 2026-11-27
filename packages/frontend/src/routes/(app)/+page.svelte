@@ -6,6 +6,8 @@
   import type { AudioTrack } from "@jeopardy/util";
   import { getCSSDuration } from "@jeopardy/util";
 
+  import { AUDIO_DUCK_VOLUME } from "#lib/config.ts";
+
   import { onTitleScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
@@ -47,9 +49,12 @@
 
   function handleBannerEnd(): void {
     activeCallout = null;
+
+    audio.theme.setVolume(1, getCSSDuration("--duration-slow-1"));
   }
 
   onMount(() => {
+    audio.theme.setVolume(1);
     audio.theme.play();
 
     return () => {
@@ -77,6 +82,11 @@
           const callout = WELCOME_CALLOUTS[intent.name.toLowerCase()];
 
           if (callout) {
+            audio.theme.setVolume(
+              AUDIO_DUCK_VOLUME,
+              getCSSDuration("--duration-gentle-1"),
+            );
+
             await callout.track.play();
 
             activeCallout = callout;
