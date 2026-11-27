@@ -104,12 +104,29 @@
     (intent) => {
       switch (intent.type) {
         case "correctAnswer":
+          if (
+            activeClue.ruleAnswer(
+              intent.voicePrintIdentifier,
+              true,
+              intent.text,
+            )
+          ) {
+            audio.answerCorrect.play();
+          }
+
+          break;
+
         case "incorrectAnswer":
-          activeClue.ruleAnswer(
-            intent.voicePrintIdentifier,
-            intent.type === "correctAnswer",
-            intent.text,
-          );
+          if (
+            activeClue.ruleAnswer(
+              intent.voicePrintIdentifier,
+              false,
+              intent.text,
+            )
+          ) {
+            audio.answerIncorrect.play();
+          }
+
           break;
 
         case "wantsToBuzz":
