@@ -24,6 +24,10 @@ export const AUDIO_RESOURCES = {
 
   dailyDouble: "audio/daily-double.mp3",
 
+  playerJoin: "audio/player-join.mp3",
+
+  playerLeave: "audio/player-leave.mp3",
+
   theme: "audio/theme.mp3",
 
   thinking: "audio/thinking.mp3",
