@@ -1,7 +1,16 @@
-import { ModelArch, MOONSHINE_STREAMING_FILES } from "@jeopardy/recognition-sdk";
+import {
+  ModelArch,
+  MOONSHINE_STREAMING_FILES,
+} from "@jeopardy/recognition-sdk";
 
 /** How long the player who buzzed has to type their response (ms). */
 export const ANSWER_TIME_MS = 15000;
+
+/** Master volume multiplier applied while voice input is active. */
+export const AUDIO_DUCK_VOLUME = 0.5;
+
+/** Default master output volume for the audio player. */
+export const AUDIO_MASTER_VOLUME = 1.0;
 
 /** Static audio resource paths used by the audio player service. */
 export const AUDIO_RESOURCES = {

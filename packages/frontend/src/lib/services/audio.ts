@@ -1,10 +1,18 @@
-import { makeAudioPlayer } from "@jeopardy/util";
+import { getCSSDuration, makeAudioPlayer } from "@jeopardy/util";
 
-import { AUDIO_RESOURCES } from "#lib/config.ts";
+import {
+  AUDIO_DUCK_VOLUME,
+  AUDIO_MASTER_VOLUME,
+  AUDIO_RESOURCES,
+} from "#lib/config.ts";
 
 import { resourceLoader } from "#lib/services/resources.ts";
+import { voiceTracker } from "#lib/services/voice-tracker.ts";
 
-export const audioPlayer = makeAudioPlayer({ resourceLoader });
+export const audioPlayer = makeAudioPlayer({
+  resourceLoader,
+  volume: AUDIO_MASTER_VOLUME,
+});
 
 export const audio = {
   answerCorrect: audioPlayer.track(AUDIO_RESOURCES.answerCorrect),
@@ -27,3 +35,17 @@ export const audio = {
 
   timesUp: audioPlayer.track(AUDIO_RESOURCES.timesUp),
 } as const;
+
+voiceTracker.EVENT_SPEECH_START.subscribe(() => {
+  audioPlayer.setVolume(
+    AUDIO_MASTER_VOLUME * AUDIO_DUCK_VOLUME,
+    getCSSDuration("--duration-gentle-1"),
+  );
+});
+
+voiceTracker.EVENT_SPEECH_END.subscribe(() => {
+  audioPlayer.setVolume(
+    AUDIO_MASTER_VOLUME,
+    getCSSDuration("--duration-slow-1"),
+  );
+});
