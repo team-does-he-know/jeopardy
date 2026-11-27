@@ -77,6 +77,8 @@ export interface AudioTrack {
 
   readonly EVENT_STOP: Event<AudioPlaybackEvent>;
 
+  readonly durationMilliseconds: number | null;
+
   readonly isPaused: boolean;
 
   readonly isPlaying: boolean;
@@ -161,6 +163,7 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
 
   let active: ActivePlayback | null = null;
   let disposed = false;
+  let durationMilliseconds: number | null = null;
   let generation = 0;
   let isStopping = false;
   let pausedOffset: number | null = null;
@@ -182,6 +185,10 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
 
     loop,
     resource,
+
+    get durationMilliseconds(): number | null {
+      return durationMilliseconds;
+    },
 
     get isPaused(): boolean {
       return pausedOffset !== null;
@@ -248,6 +255,8 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
       }
 
       const buffer = await decodeAudio(resource);
+
+      durationMilliseconds = buffer.duration * 1000;
 
       if (disposed || playGeneration !== generation) {
         return;
