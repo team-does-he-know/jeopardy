@@ -25,12 +25,14 @@
   type PodiumState = (typeof PodiumState)[keyof typeof PodiumState];
 
   interface Props {
+    readonly leading?: boolean;
+
     readonly player: Player;
 
     readonly text?: string | null;
   }
 
-  let { player, text = null }: Props = $props();
+  let { leading = false, player, text = null }: Props = $props();
 
   const attempt = $derived(
     activeClue.attempts.find((entry) => entry.playerId === player.id) ?? null,
@@ -93,7 +95,7 @@
   {/if}
 
   <div class="light"></div>
-  <div class="score">
+  <div class="score" class:leading class:negative={player.score < 0}>
     <span use:fitText={{ max: 23, min: 8, step: 0.5, unit: "cqh" }}>
       {money(player.score)}
     </span>
@@ -233,6 +235,14 @@
       var(--cobalt-12) 90%,
       lch(from var(--cobalt-11) calc(l - 5) c h) 100%
     );
+
+    &.leading {
+      color: var(--amber-4);
+    }
+
+    &.negative {
+      color: var(--red-5);
+    }
 
     span {
       font-family: var(--font-oswald);

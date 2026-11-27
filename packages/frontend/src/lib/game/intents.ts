@@ -107,15 +107,15 @@ function makeAnswerIntentQuery(clue: DeepReadonly<Clue>) {
       "Is the speaker asking to pass, skip, or saying they don't know (ex. 'pass', 'I pass', 'skip', 'I don't know', 'no idea')? Ignore typos, capitalization, and punctuation.",
     ),
     choice(
-      `Does the speaker ask ${acceptedResponses} with a matching question word (who/what/where)? Ignore verb tense, capitalization, and punctuation.`,
+      `Is the speaker's trivia guess ${acceptedResponses} with a matching question word (who/what/where)? Ignore spelling, verb tense, capitalization, and punctuation.`,
       {
-        correctAnswer: `Asks ${acceptedResponses} or an equivalent question with any verb tense or connectives (is/was/are/were, a/the).`,
+        correctAnswer: `Correctly asks ${acceptedResponses} or a spoken homophone or alternate spelling with any verb tense or connectives (is/was/are/were, a/the).`,
         incorrectAnswer:
-          "Different entity, wrong entity, not a question, or wrong question word (like 'what' for a person).",
+          "Wrong answer, different entity, incomplete name (missing part of the name), missing question word, or wrong question word (like 'what' for a person).",
       },
     ),
     noul(
-      "Is the speaker making casual chatter or thinking aloud instead of giving a trivia guess or passing (ex. 'hold on', 'let me think', 'I forgot', 'what was the clue')? Ignore capitalization and punctuation.",
+      "Is the speaker making casual chatter or thinking aloud instead of giving a trivia guess or passing (ex. 'hold on', 'let me think', 'I know this', 'I forgot', 'what was the clue')? Ignore capitalization and punctuation.",
     ),
   );
 }
@@ -238,12 +238,17 @@ export function onAnswerScreenIntents(
         });
       }
 
-      const pickedAnswerChoice = pickConfidentChoice(answerChoice);
+      const requiredProbability =
+        answerChoice.choice === "correctAnswer"
+          ? INTENT_ACCEPTANCE_THRESHOLD
+          : INTENT_REJECTION_THRESHOLD;
 
-      if (pickedAnswerChoice) {
+      if (
+        answerChoice.probabilities[answerChoice.choice] >= requiredProbability
+      ) {
         return onIntent({
           text,
-          type: pickedAnswerChoice,
+          type: answerChoice.choice,
           voicePrintIdentifier,
         });
       }

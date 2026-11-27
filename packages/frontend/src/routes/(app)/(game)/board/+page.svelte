@@ -8,6 +8,7 @@
 
   import { money } from "#lib/util/format.ts";
 
+  import BoardScreenBackground from "#lib/components/BoardScreenBackground.svelte";
   import CategoryColumn from "#lib/components/CategoryColumn.svelte";
   import CategoryGrid from "#lib/components/CategoryGrid.svelte";
   import CategoryPrizeBox from "#lib/components/CategoryPrizeBox.svelte";
@@ -48,6 +49,8 @@
 
 {#if round}
   <div class="board-screen">
+    <BoardScreenBackground animate />
+
     <CategoryGrid animate={isGridAnimated} onPullBackEnd={startGame}>
       {#each round.categories as category (category.title)}
         <CategoryColumn>
@@ -75,6 +78,8 @@
 
 <style>
   .board-screen {
+    position: relative;
+
     padding: 1.5cqh 1.5cqw 16.5cqh;
 
     height: 100%;

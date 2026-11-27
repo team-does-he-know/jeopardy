@@ -113,6 +113,8 @@
   --duration-extended-2: 3000ms;
   --duration-glacial-1: 4000ms;
   --duration-glacial-2: 5000ms;
+  --duration-ambient-1: 7500ms;
+  --duration-ambient-2: 10000ms;
 
   /*
     Creating separate font stacks for Anton, Caveat, Fraunces, and Oswald
