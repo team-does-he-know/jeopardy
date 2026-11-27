@@ -4,6 +4,8 @@ import type { ResourceLoader } from "./resource-loader";
 
 const DEFAULT_VOLUME = 1;
 
+const MIN_RAMP_GAIN = 0.0001;
+
 interface ActivePlayback {
   readonly bufferDuration: number;
 
@@ -102,6 +104,7 @@ function applyGain(
   fadeDurationMilliseconds: number,
 ): number {
   const { gain } = gainNode;
+  const currentVolume = gain.value;
   const now = gainNode.context.currentTime;
 
   gain.cancelScheduledValues(now);
@@ -109,8 +112,15 @@ function applyGain(
   if (fadeDurationMilliseconds > 0) {
     const endTime = now + fadeDurationMilliseconds / 1000;
 
-    gain.setValueAtTime(gain.value, now);
-    gain.linearRampToValueAtTime(targetVolume, endTime);
+    gain.setValueAtTime(Math.max(currentVolume, MIN_RAMP_GAIN), now);
+    gain.exponentialRampToValueAtTime(
+      Math.max(targetVolume, MIN_RAMP_GAIN),
+      endTime,
+    );
+
+    if (targetVolume <= 0) {
+      gain.setValueAtTime(0, endTime);
+    }
 
     return endTime;
   }
