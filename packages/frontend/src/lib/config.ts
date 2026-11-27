@@ -31,6 +31,12 @@ export const AUDIO_RESOURCES = {
   thinkingFinalJeopardy: "audio/thinking-final-jeopardy.mp3",
 
   timesUp: "audio/times-up.mp3",
+
+  welcomeDimitri: "audio/welcome-dimitri.mp3",
+
+  welcomeHunter: "audio/welcome-hunter.mp3",
+
+  welcomeOz: "audio/welcome-oz.mp3",
 } as const;
 
 /** Minimum confidence required to act on a voice intent classification. */
