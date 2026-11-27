@@ -47,6 +47,8 @@
             id: intent.voicePrintIdentifier,
             name: intent.name,
           });
+
+          audio.playerJoin.play();
         }
 
         break;
@@ -54,6 +56,8 @@
       case "wantsToLeave":
         if (gameSession.getPlayer(intent.voicePrintIdentifier)) {
           gameSession.removePlayer(intent.voicePrintIdentifier);
+
+          audio.playerLeave.play();
         }
 
         break;
