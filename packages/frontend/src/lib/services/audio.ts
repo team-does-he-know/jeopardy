@@ -25,6 +25,10 @@ export const audio = {
 
   dailyDouble: audioPlayer.track(AUDIO_RESOURCES.dailyDouble),
 
+  playerJoin: audioPlayer.track(AUDIO_RESOURCES.playerJoin),
+
+  playerLeave: audioPlayer.track(AUDIO_RESOURCES.playerLeave),
+
   theme: audioPlayer.track(AUDIO_RESOURCES.theme, { loop: true }),
 
   thinking: audioPlayer.track(AUDIO_RESOURCES.thinking),
