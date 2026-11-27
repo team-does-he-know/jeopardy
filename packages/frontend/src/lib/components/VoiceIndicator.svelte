@@ -154,7 +154,7 @@
 
     transform: scale(1);
     view-transition-name: voice-indicator;
-    z-index: var(--layer-important);
+    z-index: var(--layer-5);
 
     transition:
       --indicator-glow var(--indicator-duration) var(--ease-2),

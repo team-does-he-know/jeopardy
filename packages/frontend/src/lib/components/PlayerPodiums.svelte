@@ -85,7 +85,7 @@
     inset-block-end: 0;
 
     view-transition-name: player-podiums;
-    z-index: var(--layer-important);
+    z-index: var(--layer-5);
   }
 
   ::view-transition-group(player-podiums) {

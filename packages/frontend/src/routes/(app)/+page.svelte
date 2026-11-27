@@ -3,6 +3,7 @@
 
   import { goto } from "$app/navigation";
 
+  import type { AudioTrack } from "@jeopardy/util";
   import { getCSSDuration } from "@jeopardy/util";
 
   import { onTitleScreenIntents } from "#lib/game/intents.ts";
@@ -14,14 +15,39 @@
   import { audio } from "#lib/services/audio.ts";
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
+  import BannerOverlay from "#lib/components/BannerOverlay.svelte";
   import Headline from "#lib/components/Headline.svelte";
   import HeadlineExclamation from "#lib/components/HeadlineExclamation.svelte";
   import PromptText from "#lib/components/PromptText.svelte";
   import TitleScreenBackground from "#lib/components/TitleScreenBackground.svelte";
 
+  interface WelcomeCallout {
+    readonly text: string;
+
+    readonly track: AudioTrack;
+  }
+
+  const WELCOME_CALLOUTS: Readonly<Record<string, WelcomeCallout>> = {
+    hunter: {
+      text: "Welcome, Hunter! The AI Search Developer!",
+      track: audio.welcomeHunter,
+    },
+
+    oz: {
+      text: "Welcome, Oz! The Frontend Developer!",
+      track: audio.welcomeOz,
+    },
+  };
+
+  let activeCallout = $state<WelcomeCallout | null>(null);
+
   let isFadingOut = false;
 
   gameSession.reset();
+
+  function handleBannerEnd(): void {
+    activeCallout = null;
+  }
 
   onMount(() => {
     audio.theme.play();
@@ -39,7 +65,7 @@
     audio.theme.stop(getCSSDuration("--duration-slow-1"));
   });
 
-  onTitleScreenIntents((intent) => {
+  onTitleScreenIntents(async (intent) => {
     switch (intent.type) {
       case "wantsToJoin":
         if (!gameSession.getPlayer(intent.voicePrintIdentifier)) {
@@ -48,7 +74,15 @@
             name: intent.name,
           });
 
-          audio.playerJoin.play();
+          const callout = WELCOME_CALLOUTS[intent.name.toLowerCase()];
+
+          if (callout) {
+            await callout.track.play();
+
+            activeCallout = callout;
+          } else {
+            audio.playerJoin.play();
+          }
         }
 
         break;
@@ -83,6 +117,15 @@
   </Headline>
 
   <PromptText text="Please identify all players." />
+
+  {#if activeCallout}
+    <BannerOverlay
+      durationMilliseconds={activeCallout.track.durationMilliseconds}
+      text={activeCallout.text}
+      onEnd={handleBannerEnd}
+      animate
+    />
+  {/if}
 </div>
 
 <style>
