@@ -48,6 +48,10 @@ export type BoardScreenIntent = VoiceIntentBase<"selectClue"> & {
 
 export type GameOverScreenIntent = VoiceIntentBase<"wantsToPlayAgain">;
 
+export type PresentationScreenIntent =
+  | VoiceIntentBase<"didDimitriIntroduceHimself">
+  | VoiceIntentBase<"wasJeopardyCalledOut">;
+
 export type TitleScreenIntent =
   | (VoiceIntentBase<"wantsToJoin"> & {
       readonly name: string;
@@ -76,6 +80,18 @@ const gameOverScreenIntentQuery = makeIntentQuery(
   ),
   noul(
     "Is the speaker making casual chatter, celebrating, or declining instead of asking to play again or start another round? Ignore capitalization and punctuation.",
+  ),
+);
+
+const presentationScreenIntentQuery = makeIntentQuery(
+  noul(
+    "Is the speaker introducing themselves as Dimitri, including alternate spellings or phonetic speech-to-text transcriptions of the name (ex. 'Hi, I'm Dimitri', 'My name is Dmitri', 'I'm Dmitry', 'Hello, I'm Demetri', 'I'm Demitri', 'I'm Dimitry', 'I'm Dimetri')? Ignore typos, capitalization, and punctuation.",
+  ),
+  noul(
+    "Is the speaker announcing or introducing the show Jeopardy (ex. 'This is Jeopardy!', 'And this is Jeopardy.', 'And now, this is Jeopardy!', 'Welcome to Jeopardy!', 'It's time for Jeopardy!', 'Ladies and gentlemen, this is Jeopardy!')? Ignore typos, capitalization, and punctuation.",
+  ),
+  noul(
+    "Is the speaker giving general presentation remarks, making casual chatter, talking in third person, or mentioning Jeopardy in passing instead of introducing themselves as Dimitri or saying 'This is Jeopardy!'? Ignore capitalization and punctuation.",
   ),
 );
 
@@ -316,6 +332,41 @@ export function onGameOverScreenIntents(
           text,
           voicePrintIdentifier,
           type: "wantsToPlayAgain",
+        });
+      }
+    },
+  );
+}
+
+export function onPresentationScreenIntents(
+  onIntent: IntentHandler<PresentationScreenIntent>,
+): void {
+  onVoiceIntent(
+    presentationScreenIntentQuery,
+    (
+      [dimitriIntroduction, jeopardyCallout, neither],
+      { text, voicePrintIdentifier },
+    ) => {
+      if (neither.noul >= INTENT_REJECTION_THRESHOLD) {
+        return;
+      }
+
+      if (
+        dimitriIntroduction.noul >= INTENT_ACCEPTANCE_THRESHOLD &&
+        dimitriIntroduction.noul >= jeopardyCallout.noul
+      ) {
+        return onIntent({
+          text,
+          type: "didDimitriIntroduceHimself",
+          voicePrintIdentifier,
+        });
+      }
+
+      if (jeopardyCallout.noul >= INTENT_ACCEPTANCE_THRESHOLD) {
+        return onIntent({
+          text,
+          type: "wasJeopardyCalledOut",
+          voicePrintIdentifier,
         });
       }
     },
