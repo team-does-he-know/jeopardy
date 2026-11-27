@@ -7,8 +7,6 @@
 
   import { getCSSDuration } from "@jeopardy/util";
 
-  import { ANSWER_TIME_MS } from "#lib/config.ts";
-
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { onAnswerScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
@@ -19,6 +17,7 @@
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import CategoryTextBox from "#lib/components/CategoryTextBox.svelte";
+  import ClueTimer from "#lib/components/ClueTimer.svelte";
 
   let { params }: PageProps = $props();
 
@@ -63,13 +62,10 @@
 
   $effect(() => {
     switch (phase) {
-      case "answering": {
+      case "answering":
         audio.thinking.pause();
 
-        const timeout = setTimeout(expireClue, ANSWER_TIME_MS);
-
-        return () => clearTimeout(timeout);
-      }
+        break;
 
       case "buzzersOpen": {
         const subscription = audio.thinking.EVENT_STOP.subscribe(() => {
@@ -150,11 +146,14 @@
   {#if clue}
     <CategoryTextBox>{clue.clue}</CategoryTextBox>
   {/if}
+
+  <ClueTimer active={phase === "answering"} onExpire={expireClue} animate />
 </div>
 
 <style>
   .answer-screen {
     display: grid;
+    position: relative;
 
     height: 100%;
   }
