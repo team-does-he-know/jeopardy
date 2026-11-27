@@ -29,10 +29,12 @@
 
     readonly player: Player;
 
+    readonly state?: PodiumState;
+
     readonly text?: string | null;
   }
 
-  let { leading = false, player, text = null }: Props = $props();
+  let { leading = false, player, state, text = null }: Props = $props();
 
   const attempt = $derived(
     activeClue.attempts.find((entry) => entry.playerId === player.id) ?? null,
@@ -45,6 +47,10 @@
   const trimmedText = $derived(text?.trim() ?? "");
 
   const podiumState = $derived.by<PodiumState>(() => {
+    if (state) {
+      return state;
+    }
+
     const { state: engineState } = jeopardyEngine;
 
     if (page.route.id === "/(app)") {
