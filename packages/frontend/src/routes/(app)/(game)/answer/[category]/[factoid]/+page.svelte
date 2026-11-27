@@ -1,20 +1,28 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+
   import type { PageProps } from "./$types";
 
-  import { onMount } from "svelte";
   import { goto } from "$app/navigation";
 
-  import { ANSWER_TIME_MS, BUZZ_WINDOW_MS } from "#lib/config.ts";
+  import { getCSSDuration } from "@jeopardy/util";
+
+  import { ANSWER_TIME_MS } from "#lib/config.ts";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { onAnswerScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
 
+  import { onViewTransitionStart } from "#lib/hooks/view-transition.ts";
+
+  import { audio } from "#lib/services/audio.ts";
   import { jeopardyEngine } from "#lib/services/jeopardy-engine.svelte.ts";
 
   import CategoryTextBox from "#lib/components/CategoryTextBox.svelte";
 
   let { params }: PageProps = $props();
+
+  let isLeaving = false;
 
   const category = $derived(Number(params.category));
 
@@ -24,16 +32,9 @@
 
   const phase = $derived(jeopardyEngine.state?.phase ?? null);
 
-  function getPhaseDuration(): number | null {
-    switch (phase) {
-      case "answering":
-        return ANSWER_TIME_MS;
-
-      case "buzzersOpen":
-        return BUZZ_WINDOW_MS;
-    }
-
-    return null;
+  function expireClue(): void {
+    activeClue.timeExpired();
+    navigateIfResolved();
   }
 
   function navigateIfResolved(): void {
@@ -44,23 +45,43 @@
 
   onMount(() => {
     activeClue.openBuzzers();
+
+    return () => {
+      if (!isLeaving) {
+        isLeaving = true;
+        audio.thinking.stop();
+      }
+    };
+  });
+
+  onViewTransitionStart(() => {
+    isLeaving = true;
+
+    audio.thinking.stop(getCSSDuration("--duration-slow-1"));
   });
 
   $effect(() => {
-    const duration = getPhaseDuration();
+    switch (phase) {
+      case "answering": {
+        audio.thinking.pause();
 
-    if (duration === null) {
-      return;
+        const timeout = setTimeout(expireClue, ANSWER_TIME_MS);
+
+        return () => clearTimeout(timeout);
+      }
+
+      case "buzzersOpen": {
+        const subscription = audio.thinking.EVENT_STOP.subscribe(() => {
+          if (!isLeaving) {
+            expireClue();
+          }
+        });
+
+        audio.thinking.play();
+
+        return () => subscription[Symbol.dispose]();
+      }
     }
-
-    const timeout = setTimeout(() => {
-      activeClue.timeExpired();
-      navigateIfResolved();
-    }, duration);
-
-    return () => {
-      clearTimeout(timeout);
-    };
   });
 
   onAnswerScreenIntents(

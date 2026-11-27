@@ -33,9 +33,6 @@ export const AUDIO_RESOURCES = {
   timesUp: "audio/times-up.mp3",
 } as const;
 
-/** How long players have to buzz in once the clue is shown (ms). */
-export const BUZZ_WINDOW_MS = 10000;
-
 /** Minimum confidence required to act on a voice intent classification. */
 export const INTENT_ACCEPTANCE_THRESHOLD = 0.8;
 
