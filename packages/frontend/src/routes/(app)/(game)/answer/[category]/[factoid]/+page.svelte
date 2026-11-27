@@ -33,6 +33,7 @@
   const phase = $derived(jeopardyEngine.state?.phase ?? null);
 
   function expireClue(): void {
+    audio.timesUp.play();
     activeClue.timeExpired();
     navigateIfResolved();
   }
