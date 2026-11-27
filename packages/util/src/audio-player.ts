@@ -93,28 +93,31 @@ export interface AudioTrack {
 
   setVolume(volume: number, fadeDurationMilliseconds?: number): void;
 
-  stop(): void;
+  stop(fadeDurationMilliseconds?: number): void;
 }
 
 function applyGain(
   gainNode: GainNode,
   targetVolume: number,
   fadeDurationMilliseconds: number,
-): void {
+): number {
   const { gain } = gainNode;
   const now = gainNode.context.currentTime;
 
   gain.cancelScheduledValues(now);
 
   if (fadeDurationMilliseconds > 0) {
+    const endTime = now + fadeDurationMilliseconds / 1000;
+
     gain.setValueAtTime(gain.value, now);
-    gain.linearRampToValueAtTime(
-      targetVolume,
-      now + fadeDurationMilliseconds / 1000,
-    );
-  } else {
-    gain.setValueAtTime(targetVolume, now);
+    gain.linearRampToValueAtTime(targetVolume, endTime);
+
+    return endTime;
   }
+
+  gain.setValueAtTime(targetVolume, now);
+
+  return now;
 }
 
 function stopSource(source: AudioBufferSourceNode | null): void {
@@ -149,6 +152,7 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
   let active: ActivePlayback | null = null;
   let disposed = false;
   let generation = 0;
+  let isStopping = false;
   let pausedOffset: number | null = null;
   let trackGain: GainNode | null = null;
   let trackVolume = initialVolume;
@@ -157,6 +161,7 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
     stopSource(active?.source ?? null);
 
     active = null;
+    isStopping = false;
     pausedOffset = null;
   }
 
@@ -194,7 +199,7 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
     pause() {
       generation += 1;
 
-      if (!active) {
+      if (!active || isStopping) {
         return;
       }
 
@@ -218,7 +223,7 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
       }
 
       if (active) {
-        if (loop) {
+        if (loop && !isStopping) {
           return;
         }
 
@@ -241,9 +246,10 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
       if (!trackGain) {
         trackGain = runtime.audioContext.createGain();
 
-        trackGain.gain.value = trackVolume;
         trackGain.connect(runtime.masterGain);
       }
+
+      applyGain(trackGain, trackVolume, 0);
 
       const offset =
         pausedOffset !== null && pausedOffset < buffer.duration
@@ -284,16 +290,34 @@ function makeAudioTrack(options: AudioTrackOptions): AudioTrack {
     setVolume(volume, fadeDurationMilliseconds = 0) {
       trackVolume = volume;
 
-      if (trackGain) {
+      if (trackGain && !isStopping) {
         applyGain(trackGain, volume, fadeDurationMilliseconds);
       }
     },
 
-    stop() {
+    stop(fadeDurationMilliseconds = 0) {
       generation += 1;
 
       if (!active && pausedOffset === null) {
         return;
+      }
+
+      if (fadeDurationMilliseconds > 0 && active && trackGain) {
+        if (isStopping) {
+          return;
+        }
+
+        isStopping = true;
+
+        const stopAt = applyGain(trackGain, 0, fadeDurationMilliseconds);
+
+        try {
+          active.source.stop(stopAt);
+
+          return;
+        } catch {
+          // Fall through to immediate cleanup if the source already ended.
+        }
       }
 
       resetPlayback();

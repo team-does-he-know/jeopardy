@@ -4,7 +4,6 @@ export type {
   AudioPlayer,
   AudioPlayerOptions,
   AudioTrack,
-  AudioTrackOptions,
 } from "./audio-player";
 export { makeAudioPlayer } from "./audio-player";
 
