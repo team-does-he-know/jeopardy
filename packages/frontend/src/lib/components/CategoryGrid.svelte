@@ -80,6 +80,7 @@
     );
 
     display: grid;
+    position: relative;
 
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
@@ -90,7 +91,50 @@
     width: 100%;
     height: 100%;
 
+    background-color: lch(from var(--cobalt-14) l c h / 82%);
+    border-radius: var(--radius-2);
+
     transform-origin: calc(100% - var(--zoom-inset-x)) var(--zoom-inset-y);
+
+    &::before {
+      --bezel-amber: lch(from var(--amber-4) l c h / 55%);
+      --bezel-cobalt: lch(from var(--cobalt-4) l c h / 65%);
+      --bezel-spread: ellipse 68% 72%;
+
+      content: "";
+      position: absolute;
+
+      inset: 0;
+      padding: var(--border-size-2);
+
+      background-color: lch(from var(--cobalt-7) l c h / 24%);
+      background-image: radial-gradient(
+          var(--bezel-spread) at 100% 0%,
+          var(--bezel-amber),
+          transparent
+        ),
+        radial-gradient(
+          var(--bezel-spread) at 0% 100%,
+          var(--bezel-amber),
+          transparent
+        ),
+        radial-gradient(
+          var(--bezel-spread) at 0% 0%,
+          var(--bezel-cobalt),
+          transparent
+        ),
+        radial-gradient(
+          var(--bezel-spread) at 100% 100%,
+          var(--bezel-cobalt),
+          transparent
+        );
+      border-radius: inherit;
+
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
 
     &.animate {
       animation: pull-back var(--duration-deliberate-2) var(--ease-expo-out)
