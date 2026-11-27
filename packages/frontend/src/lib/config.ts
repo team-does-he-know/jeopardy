@@ -4,7 +4,7 @@ import {
 } from "@jeopardy/recognition-sdk";
 
 /** How long the player who buzzed has to type their response. */
-export const ANSWER_TIME_MILLISECONDS = 15000;
+export const ANSWER_TIME_MILLISECONDS = 10000;
 
 /** Master volume multiplier applied while voice input is active. */
 export const AUDIO_DUCK_VOLUME = 0.5;
