@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
+
   import { goto } from "$app/navigation";
 
   import { activeClue } from "#lib/game/clue.svelte.ts";
   import { onBoardScreenIntents } from "#lib/game/intents.ts";
   import { paths } from "#lib/game/paths.ts";
   import { gameSession } from "#lib/game/session.ts";
+
+  import { audio } from "#lib/services/audio.ts";
 
   import { money } from "#lib/util/format.ts";
 
@@ -17,6 +21,10 @@
   const isGridAnimated = !gameSession.isStarted;
 
   const round = $derived(gameSession.currentRound);
+
+  function handleIntroEnd(): void {
+    audio.boardFill.play();
+  }
 
   function handleSelectEnd(): void {
     const { current: clue } = activeClue;
@@ -31,6 +39,10 @@
       gameSession.start();
     }
   }
+
+  onDestroy(() => {
+    audio.boardFill.stop();
+  });
 
   onBoardScreenIntents(
     () => (gameSession.isStarted && !activeClue.current ? round : null),
@@ -51,7 +63,11 @@
   <div class="board-screen">
     <BoardScreenBackground animate />
 
-    <CategoryGrid animate={isGridAnimated} onPullBackEnd={startGame}>
+    <CategoryGrid
+      animate={isGridAnimated}
+      onIntroEnd={handleIntroEnd}
+      onPullBackEnd={startGame}
+    >
       {#each round.categories as category (category.title)}
         <CategoryColumn>
           <CategoryTitleBox>{category.title}</CategoryTitleBox>

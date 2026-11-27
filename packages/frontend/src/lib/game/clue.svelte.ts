@@ -141,11 +141,11 @@ export const activeClue = {
     playerId: string,
     correct: boolean,
     response: string | null = null,
-  ): void {
+  ): boolean {
     const { instance: engine } = jeopardyEngine;
 
     if (!engine || engine.answeringPlayerId !== playerId) {
-      return;
+      return false;
     }
 
     const previousScore = engine.getPlayer(playerId).score;
@@ -165,6 +165,8 @@ export const activeClue = {
     ];
 
     finishIfNoBuzzersLeft(engine);
+
+    return true;
   },
 
   selectAt(categoryIndex: number, rowIndex: number): void {

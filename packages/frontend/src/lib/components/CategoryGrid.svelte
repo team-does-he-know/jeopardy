@@ -13,18 +13,33 @@
 
     readonly children?: Snippet;
 
+    readonly onIntroEnd?: () => void;
+
     readonly onPullBackEnd?: () => void;
   }
 
-  const { animate = true, children, onPullBackEnd }: Props = $props();
+  const {
+    animate = true,
+    children,
+    onIntroEnd,
+    onPullBackEnd,
+  }: Props = $props();
 
   let columnIndex = 0;
+  let hasIntroEnded = false;
 
   setGridContext(() => columnIndex++);
 
   function handleAnimationEnd(event: AnimationEvent): void {
-    if (animate && event.target === event.currentTarget) {
+    if (!animate) {
+      return;
+    }
+
+    if (event.target === event.currentTarget) {
       onPullBackEnd?.();
+    } else if (!hasIntroEnded) {
+      hasIntroEnded = true;
+      onIntroEnd?.();
     }
   }
 </script>

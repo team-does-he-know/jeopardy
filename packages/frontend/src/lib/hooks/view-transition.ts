@@ -1,5 +1,9 @@
 import { onMount } from "svelte";
 
+import { makeEvent } from "@jeopardy/util";
+
+const EVENT_TRANSITION_START = makeEvent<Promise<void>>();
+
 let activeTransitionFinished: Promise<void> | null = null;
 
 export function onViewTransitionEnd(callback: () => void | (() => void)): void {
@@ -26,6 +30,22 @@ export function onViewTransitionEnd(callback: () => void | (() => void)): void {
   });
 }
 
+export function onViewTransitionStart(
+  callback: () => void | (() => void),
+): void {
+  onMount(() => {
+    const subscription = EVENT_TRANSITION_START.subscribe((finished) => {
+      const onEnd = callback();
+
+      if (onEnd) {
+        finished.then(onEnd);
+      }
+    });
+
+    return () => subscription[Symbol.dispose]();
+  });
+}
+
 export function trackViewTransition(transition: ViewTransition): void {
   const finished = transition.finished
     .catch(() => {})
@@ -36,4 +56,6 @@ export function trackViewTransition(transition: ViewTransition): void {
     });
 
   activeTransitionFinished = finished;
+
+  EVENT_TRANSITION_START.dispatch(finished);
 }

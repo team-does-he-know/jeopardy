@@ -1,10 +1,37 @@
-import { ModelArch, MOONSHINE_STREAMING_FILES } from "@jeopardy/recognition-sdk";
+import {
+  ModelArch,
+  MOONSHINE_STREAMING_FILES,
+} from "@jeopardy/recognition-sdk";
 
-/** How long the player who buzzed has to type their response (ms). */
-export const ANSWER_TIME_MS = 15000;
+/** How long the player who buzzed has to type their response. */
+export const ANSWER_TIME_MILLISECONDS = 10000;
 
-/** How long players have to buzz in once the clue is shown (ms). */
-export const BUZZ_WINDOW_MS = 10000;
+/** Master volume multiplier applied while voice input is active. */
+export const AUDIO_DUCK_VOLUME = 0.5;
+
+/** Default master output volume for the audio player. */
+export const AUDIO_MASTER_VOLUME = 1.0;
+
+/** Static audio resource paths used by the audio player service. */
+export const AUDIO_RESOURCES = {
+  answerCorrect: "audio/answer-correct.mp3",
+
+  answerIncorrect: "audio/answer-incorrect.mp3",
+
+  boardFill: "audio/board-fill.mp3",
+
+  commercialSting: "audio/commercial-sting.mp3",
+
+  dailyDouble: "audio/daily-double.mp3",
+
+  theme: "audio/theme.mp3",
+
+  thinking: "audio/thinking.mp3",
+
+  thinkingFinalJeopardy: "audio/thinking-final-jeopardy.mp3",
+
+  timesUp: "audio/times-up.mp3",
+} as const;
 
 /** Minimum confidence required to act on a voice intent classification. */
 export const INTENT_ACCEPTANCE_THRESHOLD = 0.8;
@@ -29,6 +56,7 @@ export const PRELOAD_RESOURCES: readonly string[] = [
   ...MOONSHINE_STREAMING_FILES.map(
     (name) => `${MOONSHINE_RESOURCE_PREFIX}/${name}`,
   ),
+  ...Object.values(AUDIO_RESOURCES),
 ];
 
 /** Base URL of the local LM Studio inference server. */
