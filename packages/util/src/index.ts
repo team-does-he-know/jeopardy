@@ -1,3 +1,13 @@
+export type {
+  AudioPlaybackCallback,
+  AudioPlaybackEvent,
+  AudioPlayer,
+  AudioPlayerOptions,
+  AudioTrack,
+  AudioTrackOptions,
+} from "./audio-player";
+export { makeAudioPlayer } from "./audio-player";
+
 export { getCSSDuration } from "./css";
 
 export { downloadFile } from "./download";
