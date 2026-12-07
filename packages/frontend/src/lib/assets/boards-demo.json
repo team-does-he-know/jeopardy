@@ -1,0 +1,158 @@
+{
+  "boards": [
+    {
+      "categories": [
+        {
+          "title": "Fire Emblem",
+          "factoids": [
+            {
+              "answer": "This company published the Game Boy Advance title.",
+              "question": "Who is Nintendo?"
+            },
+            {
+              "answer": "This functionality allows players to visit other players' bases.",
+              "question": "What is StreetPass?"
+            },
+            {
+              "answer": "This console platform hosted the third and final Fire Emblem title developed for it.",
+              "question": "What is Super Famicom?"
+            },
+            {
+              "answer": "This Nintendo series producer considered developing a game for the Switch.",
+              "question": "Who is Hitoshi Yamagami?"
+            },
+            {
+              "answer": "This individual acted as the character designer.",
+              "question": "Who is Daisuke Izuka?"
+            }
+          ]
+        },
+        {
+          "title": "Pokémon",
+          "factoids": [
+            {
+              "answer": "This Pokémon says its name when the trainer icon is chosen.",
+              "question": "Who is Pikachu?"
+            },
+            {
+              "answer": "This company developed the Pokémon video game series.",
+              "question": "What is Game Freak?"
+            },
+            {
+              "answer": "This optional paid cloud service stores up to 3,000 Pokémon.",
+              "question": "What is Pokémon Bank?"
+            },
+            {
+              "answer": "This leader of Team Galactic plans to create a world without spirit.",
+              "question": "Who is Cyrus?"
+            },
+            {
+              "answer": "This man was the thin disguise used by Master Greevil.",
+              "question": "Who is Mr. Verich?"
+            }
+          ]
+        },
+        {
+          "title": "Zelda",
+          "factoids": [
+            {
+              "answer": "This Nintendo game designer created the Legend of Zelda series.",
+              "question": "Who is Shigeru Miyamoto?"
+            },
+            {
+              "answer": "This composer created the musical score for Ocarina of Time.",
+              "question": "Who is Koji Kondo?"
+            },
+            {
+              "answer": "This series protagonist serves as the main playable character in Skyward Sword.",
+              "question": "Who is Link?"
+            },
+            {
+              "answer": "This creator co-designed the original Legend of Zelda video game.",
+              "question": "Who is Takashi Tezuka?"
+            },
+            {
+              "answer": "This composer led the team responsible for the game's music.",
+              "question": "Who is Hajime Wakai?"
+            }
+          ]
+        },
+        {
+          "title": "Minecraft",
+          "factoids": [
+            {
+              "answer": "This character is the feminine counterpart to Steve in Minecraft.",
+              "question": "Who is Alex?"
+            },
+            {
+              "answer": "This developer created Minecraft and acts as the primary financial sponsor for Block by Block.",
+              "question": "Who is Mojang?"
+            },
+            {
+              "answer": "This individual is the original developer of Minecraft.",
+              "question": "Who is Markus Persson?"
+            },
+            {
+              "answer": "This Irish novelist wrote the poem used in the Minecraft ending credits.",
+              "question": "Who is Julian Gough?"
+            },
+            {
+              "answer": "This modder created a piston mod that was eventually added to the main game.",
+              "question": "Who is Hippoplatimus?"
+            }
+          ]
+        },
+        {
+          "title": "Avatar: The Last Airbender",
+          "factoids": [
+            {
+              "answer": "This is the network that aired Avatar: The Last Airbender.",
+              "question": "What is Nickelodeon?"
+            },
+            {
+              "answer": "This ambitious sister of Zuko is a firebending prodigy.",
+              "question": "Who is Azula?"
+            },
+            {
+              "answer": "This Fire Lord was invited to discuss reconstruction efforts with Hakoda and Kuei.",
+              "question": "Who is Zuko?"
+            },
+            {
+              "answer": "The cycle follows the order of Fire, Air, Water, and Earth.",
+              "question": "What is the reincarnation pattern of the Avatar?"
+            },
+            {
+              "answer": "These are additional releases alongside the three main seasons.",
+              "question": "What are the three shorts?"
+            }
+          ]
+        },
+        {
+          "title": "Bayonetta",
+          "factoids": [
+            {
+              "answer": "This company held a four-game contract with PlatinumGames.",
+              "question": "What is Sega?"
+            },
+            {
+              "answer": "This crossover fighting game features Bayonetta as downloadable content.",
+              "question": "What is Super Smash Bros. for Nintendo 3DS and Wii U?"
+            },
+            {
+              "answer": "This creator developed the Bayonetta series and the Devil May Cry franchise.",
+              "question": "Who is Hideki Kamiya?"
+            },
+            {
+              "answer": "This woman is the mother of Bayonetta.",
+              "question": "Who is Rosa?"
+            },
+            {
+              "answer": "This was the name of the development team for Bayonetta.",
+              "question": "What is Team Little Angels?"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

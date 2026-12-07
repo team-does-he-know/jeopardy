@@ -22,5 +22,6 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
-# Factoid database downloaded by scripts/build-boards.py
-assets/
+# Factoid database downloaded by scripts/build-boards.py (repo root only,
+# not packages/frontend/src/lib/assets, which holds the board files)
+/assets/
