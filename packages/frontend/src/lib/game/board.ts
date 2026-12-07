@@ -1,7 +1,8 @@
 import type { CategoryInput, ClueInput, GameData } from "@jeopardy/game-engine";
 import { pickElement } from "@jeopardy/util";
 
-import boardData from "#lib/assets/boards.json";
+// Demo: always play the fixed demo board. Use boards.json for all 100 boards.
+import boardData from "#lib/assets/boards-demo.json";
 
 const ROW_VALUES = [200, 400, 600, 800, 1000] as const;
 
